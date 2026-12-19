@@ -7,7 +7,15 @@ authors = [
     { name = "Arpit Agrawal", email = "agrawal.arpit03@nmims.edu.in" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "pillow>=13.0.0",
+    "scikit-learn>=1.10.0",
+    "torch>=2.16.0",
+    "torchvision>=0.29.2",
+]
 
 [project.scripts]
 pet-imagesegmentation-unet = "pet_imagesegmentation_unet:main"
@@ -15,3 +23,9 @@ pet-imagesegmentation-unet = "pet_imagesegmentation_unet:main"
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "jupyter>=1.1.1",
+]

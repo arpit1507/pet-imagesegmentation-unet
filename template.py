@@ -4,8 +4,8 @@ import os
 files=[
     "requirements.txt",
     "config/config.yaml",
-    "data/raw",
-    "data/processed",
+    "data/raw/",
+    "data/processed/",
     "notebooks/01_data_exploration.ipynb",
     "notebooks/02_preprocessing.ipynb",
     "notebooks/03_model_experiments.ipynb",
