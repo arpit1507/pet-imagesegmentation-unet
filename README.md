@@ -163,7 +163,7 @@ The impact of higher resolutions on segmentation accuracy will be evaluated duri
 
 Bilinear and nearest-neighbor interpolation were compared to investigate their effects on segmentation masks.
 
-![Interpolation Comparison](artifacts/images/interpolation_comparison.webp)
+![Interpolation Comparison](artifacts/images/interpolation_comparison.png)
 
 *Comparison of bilinear and nearest-neighbor interpolation applied to a segmentation mask.*
 
@@ -200,7 +200,7 @@ The following visualizations use transformed input images and their ground truth
 
 ### 1. Random Horizontal Flip
 
-![Horizontal Flip](artifacts/images/horizontal_flip_transformation.webp)
+![Horizontal Flip](artifacts/images/horizontal_flip_transformation.png)
 
 A horizontal flip introduces variations in object orientation and position.
 
@@ -212,7 +212,7 @@ v2.RandomHorizontalFlip(p=0.5)
 
 ### 2. Random Rotation
 
-![Random Rotation](artifacts/images/random_rotation_transformation.webp)
+![Random Rotation](artifacts/images/random_rotation_transformation.png)
 
 Random rotation introduces variations in camera orientation and object positioning.
 
@@ -232,7 +232,7 @@ Newly introduced regions are filled with zero, corresponding to the background c
 
 ### 3. Random Photometric Distortion
 
-![Photometric Distortion](artifacts/images/photometric_distortion_transformation.webp)
+![Photometric Distortion](artifacts/images/photometric_distortion_transformation.png)
 
 Photometric distortion introduces variations in lighting and color appearance while preserving the original segmentation annotation.
 
