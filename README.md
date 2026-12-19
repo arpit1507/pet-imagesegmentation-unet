@@ -6,14 +6,82 @@
 ![Pandas](https://img.shields.io/badge/Pandas-150458?style=flat&logo=pandas&logoColor=white)
 ![Status](https://img.shields.io/badge/Status-In%20Development-orange)
 
-A computer vision project focused on binary semantic segmentation of cats and dogs using the Oxford-IIIT Pet Dataset.
+This project uses a four-level U-Net built from scratch in PyTorch to separate cats and dogs from the background in Oxford-IIIT Pet images. For each 128 × 128 RGB image, the network returns one foreground logit per pixel.
 
-The objective is to develop a U-Net architecture from scratch in PyTorch to classify individual pixels as foreground or background, with an emphasis on reproducible preprocessing, modular software design and systematic experimentation.
+**Progress** — The data pipeline and model architecture are complete. A forward pass with four synthetic images verified the output shape. Training and evaluation are next. The masks in the examples below come from the dataset annotations.
 
-> **Current milestone:** Data exploration, preprocessing, augmentation and PyTorch data loading pipeline completed.
+## U-Net architecture
+
+### Architecture Overview
+
+```mermaid
+flowchart TD
+    A["Input Image<br/>3 × 128 × 128"] --> B["Encoder 1<br/>16 × 128 × 128"]
+    B -->|MaxPool| C["Encoder 2<br/>32 × 64 × 64"]
+    C -->|MaxPool| D["Encoder 3<br/>64 × 32 × 32"]
+    D -->|MaxPool| E["Encoder 4<br/>128 × 16 × 16"]
+
+    E -->|MaxPool| F["Bottleneck<br/>256 × 8 × 8"]
+
+    F -->|Upsample| G["Decoder 4<br/>128 × 16 × 16"]
+    G -->|Upsample| H["Decoder 3<br/>64 × 32 × 32"]
+    H -->|Upsample| I["Decoder 2<br/>32 × 64 × 64"]
+    I -->|Upsample| J["Decoder 1<br/>16 × 128 × 128"]
+
+    J -->|1×1 Convolution| K["Output Logits<br/>1 × 128 × 128"]
+
+    E -. Skip Connection .-> G
+    D -. Skip Connection .-> H
+    C -. Skip Connection .-> I
+    B -. Skip Connection .-> J
+
+    style A fill:#1565C0,color:#fff
+    style B fill:#1976D2,color:#fff
+    style C fill:#1976D2,color:#fff
+    style D fill:#1976D2,color:#fff
+    style E fill:#1976D2,color:#fff
+    style F fill:#F57C00,color:#fff
+    style G fill:#388E3C,color:#fff
+    style H fill:#388E3C,color:#fff
+    style I fill:#388E3C,color:#fff
+    style J fill:#388E3C,color:#fff
+    style K fill:#7B1FA2,color:#fff
+```
+
+The [U-Net implementation](src/models/unet.py) combines three [reusable blocks](src/models/blocks.py) and has **1,942,577 trainable parameters** in its default configuration.
+
+Each encoder block applies two 3 × 3 convolutions, each followed by batch normalization and ReLU. It saves the features for a skip connection before 2 × 2 max pooling halves the height and width. The bottleneck applies the same two-convolution block at 8 × 8.
+
+| Resolution | Encoder skip channels | Upsampled channels | Channels after concatenation | Decoder output channels |
+|---|---:|---:|---:|---:|
+| 16 × 16 | 128 | 128 | 256 | 128 |
+| 32 × 32 | 64 | 64 | 128 | 64 |
+| 64 × 64 | 32 | 32 | 64 | 32 |
+| 128 × 128 | 16 | 16 | 32 | 16 |
+
+Read the table from the bottleneck toward the output. At the first decoder stage, a transposed convolution upsamples the 256-channel bottleneck to 128 channels at 16 × 16. Concatenating the matching encoder features restores access to spatial detail. A convolution block then combines the 256 channels into 128.
+
+A final 1 × 1 convolution maps the 16 features at each pixel to a single logit. These logits can go directly into `BCEWithLogitsLoss` during training. Apply `torch.sigmoid` when you need foreground probabilities.
+
+### Verify the forward pass
+
+From the repository root, run the built-in shape check in a Python environment with PyTorch installed. It uses random inputs and requires no dataset or trained weights.
+
+```bash
+python -m src.models.unet
+```
+
+```text
+Input: torch.Size([4, 3, 128, 128])
+Output: torch.Size([4, 1, 128, 128])
+```
+
+For other input sizes, use a height and width divisible by 16 so all four skip connections align without cropping or padding.
 
 ## Table of Contents
 
+- [U-Net architecture](#u-net-architecture)
+- [Verify the forward pass](#verify-the-forward-pass)
 - [Dataset](#dataset)
 - [Exploratory Data Analysis](#exploratory-data-analysis)
 - [Data Pipeline](#data-pipeline)
@@ -331,59 +399,21 @@ The single-channel floating-point segmentation masks are prepared for binary seg
 
 ## Project Structure
 
-```text
-pet-imagesegmentation-unet/
-│
-├── artifacts/
-│   └── images/
-│       ├── horizontal_flip_transformation.webp
-│       ├── interpolation_comparison.webp
-│       ├── photometric_distortion_transformation.webp
-│       ├── random_rotation_transformation.webp
-│       └── resized_images_masks_overlay.webp
-│
-├── config/
-│   └── config.yaml
-│
-├── data/
-│   └── raw/
-│       └── oxford-iiit-pet/
-│           ├── images/
-│           └── annotations/
-│
-├── notebooks/
-│   ├── 01_data_exploration.ipynb
-│   └── 02_preprocessing.ipynb
-│
-├── src/
-│   └── data/
-│       ├── download.py
-│       ├── dataset.py
-│       ├── transforms.py
-│       └── dataloader.py
-│
-├── .gitignore
-├── pyproject.toml
-├── uv.lock
-└── README.md
-```
-
-### Module Responsibilities
-
-| Module | Responsibility |
-|--------|----------------|
-| `download.py` | Dataset acquisition and extraction |
-| `dataset.py` | Custom Dataset and binary mask conversion |
-| `transforms.py` | Training and evaluation transformations |
-| `dataloader.py` | Batch creation and data loading |
-| `config.yaml` | Centralized configuration management |
+| Location | Responsibility |
+|---|---|
+| [src/data_pipeline/](src/data_pipeline/) | Download the data, pair images with masks, apply transforms and build batches |
+| [src/models/blocks.py](src/models/blocks.py) | Define ConvBlock, EncoderBlock and DecoderBlock |
+| [src/models/unet.py](src/models/unet.py) | Assemble the network and check the output shape |
+| [config/config.yaml](config/config.yaml) | Store configuration values |
+| [notebooks/](notebooks/) | Explore the dataset and compare preprocessing choices |
+| [artifacts/images/](artifacts/images/) | Store the preprocessing figures shown above |
 
 ## Technology Stack
 
 | Technology | Purpose |
 |------------|---------|
 | Python | Core programming language |
-| PyTorch | Dataset and DataLoader implementation |
+| PyTorch | U-Net, Dataset and DataLoader implementation |
 | Torchvision v2 | Image and mask transformations |
 | NumPy | Numerical operations |
 | Pandas | Dataset management |
@@ -425,9 +455,10 @@ pet-imagesegmentation-unet/
 
 ### Phase 2 — Model Development
 
-- [ ] Implement U-Net from scratch
-- [ ] Implement encoder and decoder blocks
-- [ ] Implement skip connections
+- [x] Implement U-Net from scratch
+- [x] Implement encoder and decoder blocks
+- [x] Implement skip connections
+- [x] Verify the forward pass on a synthetic batch
 - [ ] Implement BCE and Dice loss functions
 - [ ] Develop training and validation pipelines
 - [ ] Implement model checkpointing and early stopping
