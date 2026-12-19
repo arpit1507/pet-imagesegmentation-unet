@@ -5,3 +5,4 @@ matplotlib
 pillow
 pandas
 scikit-learn
+opencv-python
