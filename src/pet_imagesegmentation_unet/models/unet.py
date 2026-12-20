@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
 
-from .blocks import ConvBlock, EncoderBlock, DecoderBlock
+from ..models.blocks import ConvBlock, EncoderBlock, DecoderBlock
 
 
 class UNet(nn.Module):

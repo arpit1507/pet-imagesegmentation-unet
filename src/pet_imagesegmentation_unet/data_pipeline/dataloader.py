@@ -2,8 +2,8 @@ from sklearn.model_selection import train_test_split
 from pathlib import Path
 import pandas as pd
 from torch.utils.data import DataLoader as TorchDataLoader
-from dataset import PetDataset
-from transforms import Transformations
+from ..data_pipeline.dataset import PetDataset
+from ..data_pipeline.transforms import Transformations
 import yaml
 
 class DataLoader:

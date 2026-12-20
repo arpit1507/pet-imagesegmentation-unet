@@ -2,3 +2,33 @@ data:
   image_size: 128
   batch_size: 16
   num_workers: 2
+
+model:
+  in_channels: 3
+  out_channels: 1
+
+training:
+  epochs: 20
+  learning_rate: 0.001
+  optimizer: Adam
+  loss: bce_dice
+  alpha: 0.5
+  weight_decay: 0.0
+  seed: 42
+
+scheduler:
+  name: ReduceLROnPlateau
+  mode: min
+  factor: 0.5
+  patience: 2
+  min_lr: 0.000001
+
+early_stopping:
+  patience: 5
+  min_delta: 0.0001
+
+checkpoint:
+  save_path: artifacts/models/unet_baseline_v1.pth
+
+inference:
+  threshold: 0.5
