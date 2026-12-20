@@ -9,3 +9,17 @@ wheels/
 # Virtual environments
 .venv
 /data/
+
+# MLflow
+mlruns/
+mlartifacts/
+mlflow.db
+mlflow.db-*
+
+# Model checkpoints
+*.pth
+*.pt
+*.onnx
+
+# Environment variables
+.env
