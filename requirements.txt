@@ -12,3 +12,6 @@ seaborn
 onnx 
 onnxruntime 
 onnxscript
+fastapi 
+uvicorn[standard]
+python-multipart

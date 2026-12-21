@@ -1,0 +1,34 @@
+# Exclude everything by default
+**
+
+# Docker build configuration
+!Dockerfile
+!requirements_api.txt
+
+# FastAPI backend
+!api/
+!api/**
+
+# Required Python package files
+!src/
+!src/pet_imagesegmentation_unet/
+!src/pet_imagesegmentation_unet/__init__.py
+!src/pet_imagesegmentation_unet/inference/
+!src/pet_imagesegmentation_unet/inference/__init__.py
+!src/pet_imagesegmentation_unet/inference/postprocess.py
+
+# ONNX model artifacts
+!artifacts/
+!artifacts/onnx/
+!artifacts/onnx/model.onnx
+!artifacts/onnx/inference_config.json
+
+# Python cache
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+
+# Local environment and secrets
+**/.env
+**/.env.*
+**/.DS_Store

@@ -1,19 +1,21 @@
-# Pet Image Segmentation using U-Net
+# PetCut — Pet Image Segmentation using U-Net
 
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![MLflow](https://img.shields.io/badge/MLflow-0194E2?logo=mlflow&logoColor=white)
 ![ONNX](https://img.shields.io/badge/ONNX-005CED?logo=onnx&logoColor=white)
-![ONNX Runtime](https://img.shields.io/badge/ONNX_Runtime-Inference-blue)
-![NumPy](https://img.shields.io/badge/NumPy-013243?logo=numpy)
-![Pandas](https://img.shields.io/badge/Pandas-150458?logo=pandas)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+![Pytest](https://img.shields.io/badge/Pytest-0A9EDC?logo=pytest&logoColor=white)
+![Tests](https://img.shields.io/badge/API%20Tests-10%20Passed-success)
 ![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
 
-A binary semantic segmentation project developed using a custom U-Net architecture in PyTorch to identify pets, generate segmentation masks and remove image backgrounds.
+An end-to-end computer vision project for binary semantic segmentation, foreground extraction and automatic background removal using a custom U-Net architecture trained on the Oxford-IIIT Pet Dataset.
 
-The project covers data exploration, preprocessing, deep learning model development, experiment tracking, statistical evaluation, reusable inference pipelines, ONNX conversion and performance benchmarking.
+PetCut integrates deep learning, experiment tracking, statistical evaluation, optimized model inference, REST API development and an interactive web application.
 
-The trained model is prepared for browser-based inference and cloud deployment.
+The project follows the machine learning lifecycle from data exploration and model experimentation through application development and containerization preparation.
 
 ---
 
@@ -61,6 +63,19 @@ The selected model achieved a mean test Dice score of **85.79%** with a 95% boot
 | ONNX Sequential Throughput | 78.32 FPS |
 | Sample Binary Mask Agreement | 100% |
 
+### Application Engineering
+
+| Component | Implementation |
+|---|---|
+| Backend Framework | FastAPI |
+| Inference Engine | ONNX Runtime |
+| API Architecture | REST |
+| Request Validation | FastAPI and Pydantic |
+| Automated API Tests | 10 Passed |
+| Frontend | HTML, CSS, JavaScript |
+| Container Configuration | Docker |
+| Target Cloud Platform | Microsoft Azure |
+
 ---
 
 ## Table of Contents
@@ -68,7 +83,8 @@ The selected model achieved a mean test Dice score of **85.79%** with a 95% boot
 - [Problem Statement](#problem-statement)
 - [Project Objectives](#project-objectives)
 - [Technology Stack](#technology-stack)
-- [Project Workflow](#project-workflow)
+- [System Architecture](#system-architecture)
+- [Machine Learning Workflow](#machine-learning-workflow)
 - [Dataset](#dataset)
 - [Data Exploration](#data-exploration)
 - [Data Preprocessing](#data-preprocessing)
@@ -85,11 +101,17 @@ The selected model achieved a mean test Dice score of **85.79%** with a 95% boot
 - [ONNX Model Conversion](#onnx-model-conversion)
 - [Numerical Equivalence Testing](#numerical-equivalence-testing)
 - [Inference Benchmarking](#inference-benchmarking)
+- [FastAPI Backend](#fastapi-backend)
+- [API Documentation](#api-documentation)
+- [Automated Testing](#automated-testing)
+- [Frontend Application](#frontend-application)
+- [Docker Containerization](#docker-containerization)
 - [Project Structure](#project-structure)
-- [Installation](#installation)
+- [Installation and Local Development](#installation-and-local-development)
 - [Key Engineering Decisions](#key-engineering-decisions)
 - [Limitations](#limitations)
 - [Development Roadmap](#development-roadmap)
+- [Planned Deployment Architecture](#planned-deployment-architecture)
 - [References](#references)
 
 ---
@@ -100,7 +122,15 @@ Semantic segmentation assigns a semantic class to every pixel within an image.
 
 The objective of this project is to develop a lightweight deep learning model capable of separating foreground pets from their surrounding backgrounds across different breeds, environments, orientations and lighting conditions.
 
-The resulting segmentation masks can be used for applications such as background removal, image editing and foreground extraction.
+The resulting segmentation masks can support applications such as:
+
+- Automatic background removal
+- Foreground extraction
+- Image editing
+- Digital content creation
+- Image annotation assistance
+
+### Input and Output
 
 | Input | Output |
 |---|---|
@@ -116,6 +146,8 @@ The resulting segmentation masks can be used for applications such as background
 
 ## Project Objectives
 
+### Machine Learning
+
 - Implement U-Net from scratch using PyTorch.
 - Develop a modular and reusable data processing pipeline.
 - Preserve spatial alignment between images and segmentation masks.
@@ -123,12 +155,32 @@ The resulting segmentation masks can be used for applications such as background
 - Track machine learning experiments using MLflow.
 - Optimize the segmentation decision threshold.
 - Quantify performance uncertainty using bootstrap confidence intervals.
+
+### Machine Learning Engineering
+
 - Develop a reusable inference pipeline.
 - Implement automatic background removal.
 - Convert the trained model into ONNX format.
 - Validate numerical equivalence across inference runtimes.
 - Benchmark inference latency and throughput.
-- Prepare the model for lightweight cloud deployment.
+- Separate training and inference dependencies.
+
+### Application Development
+
+- Develop a modular REST API using FastAPI.
+- Implement model lifecycle management and dependency injection.
+- Validate uploaded images and prediction parameters.
+- Implement automated API tests.
+- Develop an interactive web application.
+- Prepare the backend for containerized deployment.
+
+### Cloud and MLOps
+
+- Automate Docker image builds using GitHub Actions.
+- Publish container images to GitHub Container Registry.
+- Deploy the inference backend using Azure Container Apps.
+- Host the frontend using Azure Static Web Apps.
+- Implement automated continuous integration and deployment.
 
 ---
 
@@ -136,25 +188,75 @@ The resulting segmentation masks can be used for applications such as background
 
 | Category | Technologies |
 |---|---|
-| Programming Language | Python |
+| Programming Languages | Python, JavaScript |
 | Deep Learning | PyTorch, Torchvision |
 | Data Processing | NumPy, Pandas |
 | Image Processing | Pillow, Torchvision v2 |
-| Visualization | Matplotlib |
+| Visualization | Matplotlib, Seaborn |
 | Experiment Tracking | MLflow |
 | Configuration Management | YAML, JSON |
 | Statistical Evaluation | Bootstrap Resampling |
 | Model Serialization | PyTorch, ONNX |
 | Inference Engine | ONNX Runtime |
+| Backend Framework | FastAPI |
+| ASGI Server | Uvicorn |
+| Data Validation | Pydantic |
+| API Documentation | Swagger UI, ReDoc |
+| Frontend | HTML5, CSS3, JavaScript |
+| API Communication | Fetch API, FormData |
+| Testing | Pytest, HTTPX |
+| Containerization | Docker |
 | Dependency Management | uv, pip |
 | Development Environment | Jupyter Notebook, VS Code |
 | Version Control | Git, GitHub |
 | Training Hardware | Apple Silicon MPS |
 | Inference Benchmarking | CPU |
+| Planned CI/CD | GitHub Actions |
+| Planned Cloud Platform | Microsoft Azure |
 
 ---
 
-## Project Workflow
+## System Architecture
+
+The application follows a client-server architecture with separate frontend, API and inference components.
+
+```mermaid
+flowchart TD
+    A["User"] --> B["Web Application"]
+    B --> C["Image Upload and Output Selection"]
+    C --> D["HTTP POST Request"]
+
+    subgraph Backend["FastAPI Backend"]
+        D --> E["Request Validation"]
+        E --> F["Image Preprocessing"]
+        F --> G["ONNX Inference Service"]
+        H["U-Net ONNX Model"] --> G
+        I["Inference Configuration"] --> G
+        G --> J["Sigmoid and Thresholding"]
+        J --> K["Mask Reconstruction"]
+        K --> L["Postprocessing"]
+    end
+
+    L --> M["PNG Response"]
+    M --> N["Frontend Visualization"]
+    N --> O["Download Result"]
+```
+
+### Architectural Components
+
+| Component | Responsibility |
+|---|---|
+| Frontend | User interaction and result visualization |
+| API Routes | HTTP request and response handling |
+| Validation Layer | Validate uploaded images and parameters |
+| Inference Service | Model loading, preprocessing and prediction |
+| Postprocessing | Mask generation, overlays and background removal |
+| Configuration | Model metadata and application settings |
+| Testing | Validate API behavior and integration |
+
+---
+
+## Machine Learning Workflow
 
 ```mermaid
 flowchart TD
@@ -172,8 +274,11 @@ flowchart TD
     L --> M["ONNX Conversion"]
     M --> N["Numerical Equivalence Testing"]
     N --> O["Inference Benchmarking"]
-    O -. Planned .-> P["Web Application"]
-    P -. Planned .-> Q["Azure Deployment"]
+    O --> P["FastAPI Backend"]
+    P --> Q["Automated API Testing"]
+    Q --> R["Frontend Integration"]
+    R --> S["Docker Configuration"]
+    S -. Planned .-> T["CI/CD and Azure Deployment"]
 ```
 
 ---
@@ -237,7 +342,7 @@ Exploratory analysis was conducted to understand the dataset structure and ident
 
 Different image resolutions were compared to understand the trade-off between computational requirements and spatial detail.
 
-![Resolution Comparison](artifacts/images/resized_images_masks_overlay.webp)
+![Resolution Comparison](artifacts/images/resized_images_masks_overlay.png)
 
 | Resolution | Characteristics |
 |---|---|
@@ -284,7 +389,7 @@ Different interpolation methods were selected according to the type of input.
 | RGB Image | Bilinear |
 | Segmentation Mask | Nearest Neighbor |
 
-![Interpolation Comparison](artifacts/images/interpolation_comparison.webp)
+![Interpolation Comparison](artifacts/images/interpolation_comparison.png)
 
 Bilinear interpolation provides smooth transitions between image pixels.
 
@@ -312,7 +417,7 @@ The baseline model uses pixel scaling without additional channel-wise standardiz
 
 ### Batch Representation
 
-```python
+```text
 Images: torch.Size([16, 3, 128, 128])
 Masks:  torch.Size([16, 1, 128, 128])
 ```
@@ -327,19 +432,19 @@ Geometric transformations were synchronized between images and segmentation mask
 
 ### Horizontal Flip
 
-![Horizontal Flip](artifacts/images/horizontal_flip_transformation.webp)
+![Horizontal Flip](artifacts/images/horizontal_flip_transformation.png)
 
 Horizontal flipping introduces variation in pet orientation.
 
 ### Random Rotation
 
-![Random Rotation](artifacts/images/random_rotation_transformation.webp)
+![Random Rotation](artifacts/images/random_rotation_transformation.png)
 
 Random rotation exposes the model to different object orientations.
 
 ### Photometric Distortion
 
-![Photometric Distortion](artifacts/images/photometric_distortion_transformation.webp)
+![Photometric Distortion](artifacts/images/photometric_distortion_transformation.png)
 
 Photometric transformations introduce variations in:
 
@@ -628,8 +733,25 @@ MLflow was incorporated into the experimentation workflow to organize training r
 |---|---|---|---|---:|
 | E1 — Baseline | Adam | BCE + Dice | 128 × 128 | **0.8626** |
 | E2 | AdamW | BCE + Dice | 128 × 128 | 0.8608 |
+| E2b | Adam with Weight Decay | BCE + Dice | 128 × 128 | 0.8540 |
 | E3 | Adam | Dice | 128 × 128 | 0.8309 |
 | E4 | Adam | BCE | 128 × 128 | 0.8571 |
+
+### Experiment Comparison
+
+![Experiment Comparison](artifacts/images/experiment_comparison.png)
+
+### Dice Score Comparison
+
+![Dice Comparison](artifacts/images/experiment_dice_comparison.png)
+
+### Learning Curves
+
+![Learning Curves](artifacts/images/experiment_learning_curves.png)
+
+### Generalization Gap
+
+![Generalization Gap](artifacts/images/generalization_gap.png)
 
 ### Observations
 
@@ -702,6 +824,8 @@ The small improvement indicates that the default threshold was already close to 
 
 The selected threshold was saved independently of the trained model to support reproducible inference.
 
+[View Threshold Results](artifacts/evaluation/threshold_results.csv)
+
 ---
 
 ## Statistical Evaluation
@@ -761,6 +885,8 @@ The confidence intervals quantify image sampling uncertainty conditional on the 
 
 They exclude uncertainty associated with training initialization, hyperparameter selection and distribution shifts.
 
+[View Statistical Evaluation Results](artifacts/evaluation/bootstrap_summary.csv)
+
 ---
 
 ## Inference Pipeline
@@ -789,7 +915,7 @@ flowchart TD
 
 ### Inference Features
 
-- Automatic CUDA, MPS and CPU device selection
+- Automatic CUDA, MPS and CPU device selection for PyTorch
 - Reusable model initialization
 - Configuration-driven preprocessing
 - Optimized threshold loading
@@ -915,9 +1041,9 @@ The trained PyTorch U-Net model was exported to the Open Neural Network Exchange
 
 ### Objectives
 
-- Reduce inference runtime dependencies.
+- Reduce production inference dependencies.
 - Enable execution outside the original PyTorch environment.
-- Support browser-based inference.
+- Separate model training from model serving.
 - Evaluate CPU inference performance.
 - Prepare the model for lightweight cloud deployment.
 
@@ -1007,6 +1133,8 @@ logits = session.run(
 ```
 
 The input array must be a preprocessed Float32 tensor in NCHW format.
+
+[ONNX Model](artifacts/onnx/model.onnx) · [Inference Configuration](artifacts/onnx/inference_config.json)
 
 ---
 
@@ -1134,9 +1262,608 @@ It excludes image loading, preprocessing, postprocessing, model initialization a
 
 The PyTorch measurements contained a significant latency outlier, which affected the mean and standard deviation. Median latency was selected as the primary comparison metric.
 
-Results are specific to the measured hardware and runtime configuration. Browser-based performance requires independent benchmarking.
+Results are specific to the measured hardware and runtime configuration. Cloud performance requires independent benchmarking.
 
 [View Benchmark Results](artifacts/onnx/benchmark_results.csv)
+
+---
+
+## FastAPI Backend
+
+A modular REST API was implemented using FastAPI to expose the trained segmentation model through HTTP endpoints.
+
+The backend uses ONNX Runtime for CPU inference, allowing the application to execute predictions without requiring PyTorch or Torchvision.
+
+### Backend Features
+
+- RESTful API endpoints
+- Versioned API routes
+- ONNX Runtime inference
+- Model lifecycle management
+- Dependency injection
+- Pydantic response validation
+- Multipart image uploads
+- Configurable segmentation thresholds
+- Image format and dimension validation
+- In-memory PNG generation
+- Inference latency reporting
+- Cross-Origin Resource Sharing (CORS)
+- Interactive Swagger documentation
+
+### Backend Architecture
+
+```mermaid
+flowchart TD
+    A["main.py"] --> B["Application Lifecycle"]
+    A --> C["API Routers"]
+
+    B --> D["Inference Service"]
+    D --> E["ONNX Runtime Session"]
+    D --> F["Model Configuration"]
+
+    C --> G["Health and Metadata Routes"]
+    C --> H["Prediction Route"]
+
+    H --> I["Image Validation"]
+    H --> J["Dependency Injection"]
+    J --> D
+
+    D --> K["Postprocessing"]
+    K --> L["PNG Response"]
+
+    G --> M["Pydantic Response Schemas"]
+```
+
+### Separation of Concerns
+
+| Module | Responsibility |
+|---|---|
+| `main.py` | Application initialization and router registration |
+| `config.py` | Application configuration and constants |
+| `dependencies.py` | Shared inference service dependency |
+| `routes/health.py` | Health and model metadata endpoints |
+| `routes/prediction.py` | Prediction request handling |
+| `services/inference.py` | ONNX model execution |
+| `schemas/response.py` | Pydantic response schemas |
+| `utils/image.py` | Image validation and loading |
+
+### Model Lifecycle Management
+
+The ONNX inference session is initialized during application startup using FastAPI's lifespan mechanism.
+
+```python
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+
+    app.state.inference_service = InferenceService(
+        model_path=MODEL_PATH,
+        config_path=CONFIG_PATH
+    )
+
+    try:
+        yield
+
+    finally:
+        del app.state.inference_service
+```
+
+This allows prediction requests to reuse the existing model session within each application worker.
+
+### Dependency Injection
+
+FastAPI's dependency injection system provides the initialized inference service to API routes.
+
+```python
+def get_inference_service(
+    request: Request
+) -> InferenceService:
+
+    return request.app.state.inference_service
+```
+
+The implementation reduces coupling between HTTP request handling and machine learning inference logic.
+
+### Input Validation
+
+| Validation | Constraint |
+|---|---|
+| Supported Image Formats | JPEG, PNG, WebP |
+| Maximum File Size | 10 MiB |
+| Maximum Image Resolution | 16 megapixels |
+| Minimum Threshold | 0.0 |
+| Maximum Threshold | 1.0 |
+| Default Threshold | 0.45 |
+
+Uploaded images are decoded and validated before inference.
+
+### Preprocessing for ONNX Runtime
+
+The backend converts incoming images from HWC layout to NCHW layout.
+
+```python
+image_array = np.asarray(
+    image,
+    dtype=np.float32
+)
+
+image_array = image_array / 255.0
+
+image_array = image_array.transpose(2, 0, 1)
+
+image_array = np.ascontiguousarray(
+    image_array[None]
+)
+```
+
+### In-Memory Response Generation
+
+Processed images are encoded into PNG format using `BytesIO`.
+
+```python
+buffer = BytesIO()
+
+result.save(
+    buffer,
+    format="PNG"
+)
+```
+
+This avoids writing generated prediction outputs to permanent server-side files.
+
+---
+
+## API Documentation
+
+The API provides interactive documentation through Swagger UI and ReDoc.
+
+### Local Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Application information |
+| GET | `/health` | Application readiness |
+| GET | `/api/v1/model/info` | Model configuration |
+| POST | `/api/v1/predict` | Image segmentation |
+| GET | `/docs` | Swagger UI |
+| GET | `/redoc` | ReDoc documentation |
+
+### Health Check
+
+```http
+GET /health
+```
+
+Example response:
+
+```json
+{
+    "status": "ready",
+    "model": "PetSegmentationUNet"
+}
+```
+
+### Model Information
+
+```http
+GET /api/v1/model/info
+```
+
+Returns the model configuration, including the input resolution, tensor layout, decision threshold and output specification.
+
+### Prediction Endpoint
+
+```http
+POST /api/v1/predict
+Content-Type: multipart/form-data
+```
+
+#### Request Parameters
+
+| Parameter | Type | Required | Default |
+|---|---|---|---|
+| `file` | Image | Yes | — |
+| `threshold` | Float | No | 0.45 |
+| `output_type` | String | No | `remove_background` |
+
+#### Supported Output Types
+
+| Output Type | Description | Image Mode |
+|---|---|---|
+| `mask` | Binary segmentation mask | L |
+| `overlay` | Highlighted foreground | RGB |
+| `remove_background` | Transparent background | RGBA |
+
+### Example Request Using curl
+
+```bash
+curl -X POST \
+    "http://127.0.0.1:8000/api/v1/predict" \
+    -F "file=@artifacts/inference/input/dog.jpg" \
+    -F "threshold=0.45" \
+    -F "output_type=remove_background" \
+    --output extracted_pet.png
+```
+
+### Example Request Using Python
+
+```python
+import httpx
+
+url = "http://127.0.0.1:8000/api/v1/predict"
+
+with open("artifacts/inference/input/dog.jpg", "rb") as image:
+
+    response = httpx.post(
+        url,
+        files={
+            "file": ("dog.jpg", image, "image/jpeg")
+        },
+        data={
+            "threshold": 0.45,
+            "output_type": "remove_background"
+        },
+        timeout=60
+    )
+
+response.raise_for_status()
+
+with open("extracted_pet.png", "wb") as file:
+    file.write(response.content)
+
+print(response.headers["X-Inference-Ms"])
+```
+
+### Response Headers
+
+| Header | Description |
+|---|---|
+| `Content-Type` | `image/png` |
+| `X-Inference-Ms` | Model execution time in milliseconds |
+| `X-Threshold` | Applied segmentation threshold |
+| `Cache-Control` | `no-store` |
+
+### HTTP Response Codes
+
+| Status Code | Description |
+|---|---|
+| 200 | Successful request |
+| 413 | Image exceeds size or dimension limits |
+| 415 | Unsupported or invalid image |
+| 422 | Invalid request parameters or missing input |
+| 500 | Unexpected internal server error |
+
+---
+
+## Automated Testing
+
+Automated API integration tests were implemented using Pytest and FastAPI's TestClient.
+
+The tests exercise the application lifecycle, request validation, inference service, postprocessing functions and HTTP responses.
+
+### Test Results
+
+| Test Case | Expected Status | Result |
+|---|---:|---|
+| Health endpoint | 200 | Passed |
+| Model information endpoint | 200 | Passed |
+| Binary segmentation mask | 200 | Passed |
+| Segmentation overlay | 200 | Passed |
+| Background removal | 200 | Passed |
+| Invalid image content | 415 | Passed |
+| Negative threshold | 422 | Passed |
+| Threshold greater than one | 422 | Passed |
+| Missing image | 422 | Passed |
+| Invalid output type | 422 | Passed |
+
+### Test Execution
+
+```bash
+uv run python -m pytest tests/test_api.py -v
+```
+
+### Latest Verified Result
+
+```text
+10 passed
+```
+
+### Testing Strategies
+
+- Reusable Pytest fixtures
+- Parameterized test cases
+- HTTP response validation
+- Image format verification
+- Output dimension verification
+- Invalid input handling
+- Integration testing with the ONNX model
+- Regression testing after application refactoring
+
+### Parameterized Testing Example
+
+```python
+@pytest.mark.parametrize(
+    "output_type, expected_mode",
+    [
+        ("mask", "L"),
+        ("overlay", "RGB"),
+        ("remove_background", "RGBA")
+    ]
+)
+```
+
+The integration tests verify functional correctness and API behavior. Segmentation accuracy is evaluated independently using the held-out test dataset.
+
+---
+
+## Frontend Application
+
+An interactive frontend was implemented using HTML, CSS and vanilla JavaScript.
+
+The application communicates with the FastAPI backend through HTTP requests using the Fetch API.
+
+### Application Features
+
+- Drag-and-drop image uploads
+- Local image preview
+- Backend availability indicator
+- Image format validation
+- Adjustable decision threshold
+- Multiple segmentation output formats
+- Original and processed image comparison
+- Inference latency display
+- Transparent PNG downloads
+- Loading indicators
+- API error handling
+- Responsive desktop and mobile layouts
+
+### Frontend Architecture
+
+| File | Responsibility |
+|---|---|
+| `index.html` | Application structure |
+| `style.css` | Visual design and responsive layouts |
+| `config.js` | API configuration |
+| `api.js` | HTTP communication |
+| `app.js` | User interactions and application state |
+
+### Frontend-Backend Communication
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant F as Frontend
+    participant A as FastAPI
+    participant M as ONNX Runtime
+
+    F->>A: GET /health
+    A-->>F: Application status
+    F->>A: GET /api/v1/model/info
+    A-->>F: Model configuration
+    U->>F: Select image
+    U->>F: Choose threshold and output type
+    F->>A: POST /api/v1/predict
+    A->>A: Validate and preprocess image
+    A->>M: Execute inference
+    M-->>A: Segmentation logits
+    A->>A: Generate PNG
+    A-->>F: PNG and inference metadata
+    F-->>U: Display and download result
+```
+
+### Image Upload
+
+The frontend uses `FormData` to construct multipart HTTP requests.
+
+```javascript
+const formData = new FormData();
+
+formData.append("file", file);
+
+formData.append("threshold", threshold);
+
+formData.append("output_type", outputType);
+```
+
+### API Communication
+
+```javascript
+const response = await fetch(
+    `${CONFIG.API_BASE_URL}/api/v1/predict`,
+    {
+        method: "POST",
+        body: formData
+    }
+);
+
+const imageBlob = await response.blob();
+
+const imageURL = URL.createObjectURL(imageBlob);
+```
+
+Object URLs are released when results are replaced or the application is reset.
+
+### Cross-Origin Resource Sharing
+
+The FastAPI backend includes CORS middleware to support communication between the frontend and backend during local development.
+
+Allowed development origins include:
+
+```text
+http://127.0.0.1:5500
+http://localhost:5500
+```
+
+Additional response headers are exposed to the frontend.
+
+- `X-Inference-Ms`
+- `X-Threshold`
+
+The deployed frontend origin will be added during Azure deployment.
+
+### Performance Monitoring
+
+The application distinguishes between model execution time and total request duration.
+
+| Operation | Model Latency | Request Latency |
+|---|:---:|:---:|
+| Image upload | — | ✓ |
+| Input validation | — | ✓ |
+| Image preprocessing | — | ✓ |
+| ONNX inference | ✓ | ✓ |
+| Mask reconstruction | — | ✓ |
+| PNG encoding | — | ✓ |
+| Network communication | — | ✓ |
+
+### Image Privacy
+
+Images are transmitted to the FastAPI backend for processing.
+
+Generated segmentation results are returned directly through HTTP responses. The application does not intentionally persist uploaded images or generated predictions as permanent server-side files.
+
+---
+
+## Docker Containerization
+
+A Docker configuration has been prepared to package the FastAPI inference backend into a portable container.
+
+Container build and runtime verification are pending.
+
+### Containerization Objectives
+
+- Reproduce the inference environment.
+- Isolate application dependencies.
+- Reduce deployment dependencies.
+- Separate training and production environments.
+- Support automated cloud deployment.
+- Enable consistent execution across development and cloud environments.
+
+### Docker Architecture
+
+```mermaid
+flowchart TD
+    A["Python 3.13 Slim"] --> B["System Dependencies"]
+    B --> C["Production Python Dependencies"]
+    C --> D["FastAPI Application"]
+    D --> E["Postprocessing Module"]
+    E --> F["ONNX Model and Configuration"]
+    F --> G["Non-root Application User"]
+    G --> H["Uvicorn Server"]
+```
+
+### Container Configuration
+
+| Property | Configuration |
+|---|---|
+| Base Image | `python:3.13-slim` |
+| Application Server | Uvicorn |
+| Application Port | 8000 |
+| Inference Engine | ONNX Runtime |
+| Execution Provider | CPU |
+| Application Workers | 1 |
+| Container User | Non-root |
+| Health Endpoint | `/health` |
+| Health Check Interval | 30 seconds |
+
+### Production Dependencies
+
+A separate API dependency file minimizes the libraries required for inference.
+
+```text
+fastapi
+uvicorn
+python-multipart
+numpy
+pillow
+onnxruntime
+pydantic
+```
+
+### Training and Inference Dependency Separation
+
+| Dependency | Training | Production API |
+|---|:---:|:---:|
+| PyTorch | ✓ | — |
+| Torchvision | ✓ | — |
+| MLflow | ✓ | — |
+| Pandas | ✓ | — |
+| Matplotlib | ✓ | — |
+| Scikit-learn | ✓ | — |
+| Jupyter | ✓ | — |
+| ONNX Runtime | Optional | ✓ |
+| NumPy | ✓ | ✓ |
+| Pillow | ✓ | ✓ |
+| FastAPI | — | ✓ |
+| Uvicorn | — | ✓ |
+| Pydantic | — | ✓ |
+
+The exported ONNX model allows the production inference service to operate independently of the PyTorch training environment.
+
+### Docker Build Context
+
+The `.dockerignore` configuration restricts the Docker build context to application files and required inference artifacts.
+
+Excluded resources include:
+
+- Raw datasets
+- Training checkpoints
+- Jupyter notebooks
+- MLflow tracking databases
+- Virtual environments
+- Local environment files
+- Training experiment artifacts
+- Python cache files
+
+### Build Docker Image
+
+The Dockerfile and `.dockerignore` must reference the same API dependency filename, `requirements_api.txt`.
+
+```bash
+docker build -t petcut-api:1.0.0 .
+```
+
+### Run Docker Container
+
+```bash
+docker run \
+    --name petcut-api-container \
+    -p 127.0.0.1:8000:8000 \
+    -d \
+    petcut-api:1.0.0
+```
+
+### Verify Container Health
+
+```bash
+curl http://127.0.0.1:8000/health
+```
+
+### Monitor Resource Consumption
+
+```bash
+docker stats petcut-api-container
+```
+
+### Inspect Container Health
+
+```bash
+docker inspect \
+    --format='{{.State.Health.Status}}' \
+    petcut-api-container
+```
+
+### Azure-Compatible Container Build
+
+The planned deployment targets Linux AMD64 architecture.
+
+```bash
+docker buildx build \
+    --platform linux/amd64 \
+    -t petcut-api:1.0.0-amd64 \
+    --load \
+    .
+```
+
+Remote container builds will be implemented using GitHub Actions to support automated testing and deployment.
 
 ---
 
@@ -1144,6 +1871,41 @@ Results are specific to the measured hardware and runtime configuration. Browser
 
 ```text
 pet-imagesegmentation-unet/
+│
+├── .github/
+│   └── workflows/
+│       └── deploy.yml
+│
+├── api/
+│   ├── __init__.py
+│   ├── main.py
+│   ├── config.py
+│   ├── dependencies.py
+│   │
+│   ├── routes/
+│   │   ├── __init__.py
+│   │   ├── health.py
+│   │   └── prediction.py
+│   │
+│   ├── services/
+│   │   ├── __init__.py
+│   │   └── inference.py
+│   │
+│   ├── schemas/
+│   │   ├── __init__.py
+│   │   └── response.py
+│   │
+│   └── utils/
+│       ├── __init__.py
+│       └── image.py
+│
+├── frontend/
+│   ├── index.html
+│   ├── style.css
+│   ├── app.js
+│   ├── api.js
+│   ├── config.js
+│   └── assets/
 │
 ├── artifacts/
 │   ├── images/
@@ -1156,6 +1918,7 @@ pet-imagesegmentation-unet/
 │   │       ├── predicted_mask.png
 │   │       ├── segmentation_overlay.png
 │   │       └── background_removed.png
+│   │
 │   └── onnx/
 │       ├── model.onnx
 │       ├── inference_config.json
@@ -1207,18 +1970,36 @@ pet-imagesegmentation-unet/
 │           ├── experiment_tracker.py
 │           └── visualization.py
 │
+├── tests/
+│   ├── test_api.py
+│   ├── test_dataset.py
+│   └── test_models.py
+│
+├── Dockerfile
+├── .dockerignore
 ├── .gitignore
 ├── pyproject.toml
 ├── requirements.txt
+├── requirements_api.txt
 ├── uv.lock
 └── README.md
 ```
+
+The directory tree includes locally generated resources and planned workflow configuration.
 
 Raw datasets, training checkpoints and local MLflow tracking databases are excluded from version control.
 
 ---
 
-## Installation
+## Installation and Local Development
+
+### Prerequisites
+
+- Python 3.13
+- Git
+- uv or pip
+- Modern web browser
+- Docker Engine for optional container execution
 
 ### 1. Clone the Repository
 
@@ -1252,9 +2033,54 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-### 3. Prepare the Dataset
+### 3. Run the Inference Application
 
-The Oxford-IIIT Pet dataset can be downloaded using Torchvision.
+The exported ONNX model is available under `artifacts/onnx/`.
+
+The application can run without downloading the training dataset or retraining the U-Net model.
+
+For an inference-only environment, install:
+
+```bash
+python -m pip install -r requirements_api.txt
+```
+
+#### Terminal 1 — Start FastAPI
+
+```bash
+python -m uvicorn api.main:app \
+    --host 127.0.0.1 \
+    --port 8000 \
+    --reload
+```
+
+#### Terminal 2 — Start Frontend
+
+```bash
+python -m http.server 5500 \
+    --directory frontend \
+    --bind 127.0.0.1
+```
+
+### Local Application URLs
+
+| Service | URL |
+|---|---|
+| Frontend | [http://127.0.0.1:5500](http://127.0.0.1:5500) |
+| Backend | [http://127.0.0.1:8000](http://127.0.0.1:8000) |
+| Health Check | [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health) |
+| Swagger UI | [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) |
+| ReDoc | [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc) |
+
+### 4. Run Automated API Tests
+
+```bash
+uv run python -m pytest tests/test_api.py -v
+```
+
+### 5. Prepare the Training Dataset
+
+To reproduce the training experiments, install the full project dependencies and download the Oxford-IIIT Pet Dataset.
 
 ```python
 from torchvision.datasets import OxfordIIITPet
@@ -1267,13 +2093,13 @@ dataset = OxfordIIITPet(
 )
 ```
 
-### 4. Run Training
+### 6. Run Model Training
 
 ```bash
 python -m src.pet_imagesegmentation_unet.training.train
 ```
 
-### 5. Launch MLflow
+### 7. Launch MLflow
 
 ```bash
 mlflow ui
@@ -1283,7 +2109,7 @@ Open the experiment dashboard at:
 
 [http://127.0.0.1:5000](http://127.0.0.1:5000)
 
-### 6. Run Experiments and Evaluation
+### 8. Run Experiments and Evaluation
 
 ```bash
 jupyter lab
@@ -1293,18 +2119,18 @@ The notebooks cover the following stages.
 
 | Notebook | Purpose |
 |---|---|
-| `01_data_exploration.ipynb` | Dataset exploration |
-| `02_preprocessing.ipynb` | Preprocessing and augmentation |
-| `03_Experiments.ipynb` | Model experimentation |
-| `04_ModelEvolution.ipynb` | Model evaluation and analysis |
-| `05_Threshold_optimization.ipynb` | Decision threshold optimization |
-| `06_EvaluationStatistics.ipynb` | Bootstrap confidence intervals |
-| `07_inference.ipynb` | Image segmentation and background removal |
-| `08_onnx_benchmarking.ipynb` | ONNX validation and performance benchmarking |
+| [01_data_exploration.ipynb](notebooks/01_data_exploration.ipynb) | Dataset exploration |
+| [02_preprocessing.ipynb](notebooks/02_preprocessing.ipynb) | Preprocessing and augmentation |
+| [03_Experiments.ipynb](notebooks/03_Experiments.ipynb) | Model experimentation |
+| [04_ModelEvolution.ipynb](notebooks/04_ModelEvolution.ipynb) | Model evaluation and analysis |
+| [05_Threshold_optimization.ipynb](notebooks/05_Threshold_optimization.ipynb) | Decision threshold optimization |
+| [06_EvaluationStatistics.ipynb](notebooks/06_EvaluationStatistics.ipynb) | Bootstrap confidence intervals |
+| [07_inference.ipynb](notebooks/07_inference.ipynb) | Image segmentation and background removal |
+| [08_onnx_benchmarking.ipynb](notebooks/08_onnx_benchmarking.ipynb) | ONNX validation and performance benchmarking |
 
 The PyTorch evaluation and inference notebooks require a trained checkpoint and its corresponding experiment configuration.
 
-### 7. Export the Model to ONNX
+### 9. Export the Model to ONNX
 
 ```bash
 python -m src.pet_imagesegmentation_unet.inference.export_onnx
@@ -1332,17 +2158,26 @@ artifacts/onnx/
 | Bootstrap evaluation | Quantify sampling uncertainty |
 | Separate test dataset | Reduce model selection bias |
 | Reusable inference class | Avoid repeated model initialization |
-| Separate postprocessing module | Improve modularity |
 | Gradient-free inference | Reduce inference overhead |
 | RGBA image generation | Preserve background transparency |
 | ONNX serialization | Support portable inference |
 | Numerical equivalence testing | Validate model conversion |
 | Latency benchmarking | Quantify inference performance |
-| External inference configuration | Maintain consistent deployment parameters |
+| FastAPI | Provide REST-based model serving |
+| Dependency injection | Reduce coupling between components |
+| Application lifespan | Reuse initialized inference resources |
+| Pydantic | Validate structured API responses |
+| In-memory image processing | Avoid permanent output files |
+| Automated testing | Detect functional regressions |
+| CORS middleware | Support frontend-backend communication |
+| Separate production dependencies | Reduce container dependencies |
+| Docker configuration | Prepare reproducible deployment environments |
 
 ---
 
 ## Limitations
+
+### Model Limitations
 
 - The 128 × 128 input resolution limits fine boundary reconstruction.
 - Boundary pixels are assigned to the background during preprocessing.
@@ -1350,10 +2185,22 @@ artifacts/onnx/
 - Resizing images to a square resolution may distort their original aspect ratios.
 - The model does not distinguish individual pet instances.
 - Performance on out-of-distribution images requires further evaluation.
-- Additional training seeds are required to establish the consistency of experimental differences.
 - The model has no explicit mechanism for rejecting images without pets.
+
+### Evaluation Limitations
+
+- Additional training seeds are required to establish the consistency of experimental differences.
+- Bootstrap confidence intervals exclude training-related uncertainty.
 - ONNX numerical equivalence has been verified on a limited sample.
 - Inference benchmarks are hardware-specific and exclude end-to-end application overhead.
+
+### Application Limitations
+
+- The current backend performs CPU-based inference.
+- High-concurrency performance requires load testing.
+- Application-level upload validation occurs after multipart request parsing.
+- API authentication and rate limiting remain future improvements.
+- Docker build and cloud deployment verification are pending.
 
 ---
 
@@ -1394,53 +2241,141 @@ artifacts/onnx/
 - [x] CPU inference latency benchmarking
 - [x] Inference configuration generation
 
-### Deployment
+### Backend Development
 
-- [ ] Interactive image segmentation application
-- [ ] Drag-and-drop image uploads
-- [ ] ONNX Runtime Web integration
-- [ ] Browser-based inference
-- [ ] Adjustable decision threshold
-- [ ] Transparent PNG downloads
-- [ ] Browser inference benchmarking
+- [x] FastAPI application
+- [x] Versioned REST API endpoints
+- [x] Model lifecycle management
+- [x] Dependency injection
+- [x] Pydantic response validation
+- [x] Image upload validation
+- [x] Health endpoint
+- [x] Interactive Swagger documentation
+- [x] In-memory PNG response generation
+- [x] Automated API testing
+- [x] CORS configuration
+
+### Frontend Development
+
+- [x] Responsive application interface
+- [x] Drag-and-drop image upload
+- [x] Image preview
+- [x] API integration
+- [x] Adjustable decision threshold
+- [x] Multiple segmentation output formats
+- [x] Transparent PNG download functionality
+- [x] Inference latency display
+- [x] Error handling
+- [ ] Automated browser testing
+
+### Containerization and CI/CD
+
+- [x] Separate production dependencies
+- [x] Dockerfile configuration
+- [x] Docker build context configuration
+- [x] Container health check configuration
+- [ ] Docker image build verification
+- [ ] Containerized API testing
+- [ ] GitHub Actions continuous integration
+- [ ] Automated Docker image builds
+- [ ] GitHub Container Registry integration
+
+### Cloud Deployment
+
+- [ ] Azure Container Apps deployment
 - [ ] Azure Static Web Apps deployment
-- [ ] Automated deployment using GitHub Actions
+- [ ] Production CORS configuration
+- [ ] Automated continuous deployment
+- [ ] Cloud resource monitoring
+- [ ] API load testing
+- [ ] End-to-end performance evaluation
 
 ---
 
 ## Planned Deployment Architecture
 
-The project aims to support browser-based inference using ONNX Runtime Web and Azure Static Web Apps.
+The application is designed for deployment using Microsoft Azure and GitHub Actions.
+
+The frontend and inference backend will be deployed independently to support separate release cycles and resource management.
 
 ```mermaid
 flowchart TD
     A["GitHub Repository"] --> B["GitHub Actions"]
-    B --> C["Azure Static Web Apps"]
-    C --> D["Web Application"]
-    D --> E["User Image Selection"]
-    E --> F["JavaScript Preprocessing"]
-    F --> G["ONNX Runtime Web"]
-    G --> H["U-Net Inference"]
-    H --> I["Sigmoid and Thresholding"]
-    I --> J["Segmentation Mask"]
-    J --> K["Background Removal"]
-    J --> L["Segmentation Overlay"]
-    J --> M["PNG Download"]
+
+    B --> C["Automated API Tests"]
+    C --> D["Docker Image Build"]
+    D --> E["Container Validation"]
+    E --> F["GitHub Container Registry"]
+
+    F --> G["Azure Container Apps"]
+
+    B --> H["Azure Static Web Apps"]
+
+    I["User"] --> H
+    H --> J["Frontend Application"]
+    J --> K["HTTPS API Request"]
+    K --> G
+
+    G --> L["FastAPI and ONNX Runtime"]
+    L --> M["Segmentation Response"]
+    M --> J
 ```
 
-The planned architecture performs inference on the user's device, reducing server-side computational requirements and allowing image processing directly within the browser.
+### Planned Infrastructure
+
+| Service | Purpose |
+|---|---|
+| GitHub | Source code management |
+| GitHub Actions | Continuous integration and deployment |
+| GitHub Container Registry | Docker image storage |
+| Azure Container Apps | Containerized FastAPI inference |
+| Azure Static Web Apps | Frontend hosting |
+| Azure Monitor | Application and resource monitoring |
+
+### Cost Optimization Strategy
+
+- Lightweight ONNX-based CPU inference
+- Independent static frontend hosting
+- Minimal production dependencies
+- Remote Docker image builds
+- Consumption-based backend infrastructure
+- Scale-to-zero configuration during inactivity
+- Container resource limits
+- Cloud budget monitoring
+
+The deployment strategy aims to minimize infrastructure costs while maintaining a publicly accessible machine learning application.
 
 ---
 
 ## References
 
+### Research and Dataset
+
 - [U-Net — Convolutional Networks for Biomedical Image Segmentation](https://arxiv.org/abs/1505.04597)
 - [Oxford-IIIT Pet Dataset](https://www.robots.ox.ac.uk/~vgg/data/pets/)
+
+### Machine Learning
+
 - [PyTorch Documentation](https://pytorch.org/)
 - [Torchvision Documentation](https://pytorch.org/vision/stable/index.html)
 - [MLflow](https://mlflow.org/)
 - [ONNX](https://onnx.ai/)
 - [ONNX Runtime](https://onnxruntime.ai/)
+
+### Application Development
+
+- [FastAPI](https://fastapi.tiangolo.com/)
+- [Pydantic](https://docs.pydantic.dev/)
+- [Uvicorn](https://www.uvicorn.org/)
+- [Pytest](https://docs.pytest.org/)
+- [Docker](https://docs.docker.com/)
+
+### Cloud and MLOps
+
+- [GitHub Actions](https://docs.github.com/en/actions)
+- [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)
+- [Azure Container Apps](https://learn.microsoft.com/en-us/azure/container-apps/)
+- [Azure Static Web Apps](https://learn.microsoft.com/en-us/azure/static-web-apps/)
 
 ---
 

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>PetCut | AI Pet Segmentation</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+    <header class="navbar">
+
+        <div class="brand">
+
+            <span class="logo">P</span>
+
+            <span>PetCut</span>
+
+        </div>
+
+        <div class="navigation">
+
+            <div class="status">
+
+                <span
+                    id="status-dot"
+                    class="status-dot">
+                </span>
+
+                <span id="status-text">
+                    Connecting...
+                </span>
+
+            </div>
+
+            <a
+                href="https://github.com/arpit1507/pet-imagesegmentation-unet"
+                target="_blank"
+                rel="noopener noreferrer">
+
+                GitHub ↗
+
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <main class="container">
+
+        <section class="hero">
+
+            <span class="eyebrow">
+                AI PET SEGMENTATION
+            </span>
+
+            <h1>
+                Keep the pet.
+                <br>
+                <span>Remove the background.</span>
+            </h1>
+
+            <p>
+                Upload a photograph of your cat or dog and
+                extract the foreground using a custom-trained
+                U-Net model.
+            </p>
+
+        </section>
+
+
+        <section
+            class="upload-area"
+            id="drop-zone">
+
+            <div class="upload-icon">↑</div>
+
+            <h2>Drop your image here</h2>
+
+            <p>or select a photograph from your device</p>
+
+            <input
+                type="file"
+                id="image-input"
+                accept="image/jpeg,image/png,image/webp"
+                hidden
+            >
+
+            <button
+                id="upload-button"
+                class="primary-button">
+
+                Choose Image
+
+            </button>
+
+            <small>
+                JPG, PNG or WebP · Maximum 10 MiB
+            </small>
+
+        </section>
+
+
+        <p
+            id="error-message"
+            class="error-message"
+            role="alert">
+        </p>
+
+
+        <section id="workspace" hidden>
+
+            <div class="image-grid">
+
+                <article class="image-card">
+
+                    <div class="card-header">
+
+                        <h3>Original Image</h3>
+
+                        <span id="image-size"></span>
+
+                    </div>
+
+                    <div class="image-container">
+
+                        <img
+                            id="original-image"
+                            alt="Original pet photograph"
+                        >
+
+                    </div>
+
+                </article>
+
+
+                <article class="image-card">
+
+                    <div class="card-header">
+
+                        <h3>Processed Image</h3>
+
+                        <span id="inference-time"></span>
+
+                    </div>
+
+                    <div class="image-container checkered">
+
+                        <img
+                            id="result-image"
+                            alt="Segmentation result"
+                            hidden
+                        >
+
+                        <p
+                            id="placeholder"
+                            role="status">
+
+                            Your result will appear here.
+
+                        </p>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+
+            <div class="controls">
+
+                <div class="control-group">
+
+                    <label for="output-type">
+
+                        Output Type
+
+                    </label>
+
+                    <select id="output-type">
+
+                        <option value="remove_background">
+                            Remove Background
+                        </option>
+
+                        <option value="mask">
+                            Binary Mask
+                        </option>
+
+                        <option value="overlay">
+                            Segmentation Overlay
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="control-group">
+
+                    <label for="threshold">
+
+                        Decision Threshold
+
+                    </label>
+
+                    <div class="slider">
+
+                        <input
+                            type="range"
+                            id="threshold"
+                            min="0.05"
+                            max="0.95"
+                            step="0.01"
+                            value="0.45"
+                        >
+
+                        <span id="threshold-value">
+                            0.45
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="button-group">
+
+                    <button
+                        id="reset-button"
+                        class="secondary-button">
+
+                        Reset
+
+                    </button>
+
+                    <button
+                        id="predict-button"
+                        class="primary-button"
+                        disabled>
+
+                        Generate Result
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="download-section">
+
+                <a
+                    id="download-button"
+                    class="primary-button"
+                    download="petcut.png"
+                    hidden>
+
+                    Download PNG ↓
+
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <section class="model-info">
+
+            <div>
+
+                <span>Architecture</span>
+
+                <strong>U-Net</strong>
+
+            </div>
+
+            <div>
+
+                <span>Test Dice</span>
+
+                <strong>85.79%</strong>
+
+            </div>
+
+            <div>
+
+                <span>Model Size</span>
+
+                <strong>7.5 MiB</strong>
+
+            </div>
+
+            <div>
+
+                <span>Inference Engine</span>
+
+                <strong>ONNX Runtime</strong>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+
+        <p>
+            Images are sent to the segmentation API for processing.
+        </p>
+
+        <p>
+            Developed by Arpit Anil Agrawal
+        </p>
+
+    </footer>
+
+
+    <script type="module" src="app.js"></script>
+
+</body>
+
+</html>
