@@ -1,0 +1,14 @@
+{
+    "model_name": "PetSegmentationUNet",
+    "model_version": "1.0.0",
+    "image_size": 128,
+    "threshold": 0.45,
+    "input_name": "image",
+    "output_name": "logits",
+    "input_channels": 3,
+    "output_channels": 1,
+    "input_layout": "NCHW",
+    "input_dtype": "float32",
+    "pixel_scale": 255,
+    "activation": "sigmoid"
+}

@@ -9,3 +9,6 @@ opencv-python
 mlflow
 tqdm
 seaborn
+onnx 
+onnxruntime 
+onnxscript
