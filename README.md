@@ -2,16 +2,17 @@
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat&logo=pytorch&logoColor=white)
+![MLflow](https://img.shields.io/badge/MLflow-0194E2?style=flat&logo=mlflow&logoColor=white)
 ![NumPy](https://img.shields.io/badge/NumPy-013243?style=flat&logo=numpy&logoColor=white)
 ![Pandas](https://img.shields.io/badge/Pandas-150458?style=flat&logo=pandas&logoColor=white)
 ![Task](https://img.shields.io/badge/Task-Semantic%20Segmentation-blue)
 ![Status](https://img.shields.io/badge/Status-In%20Development-orange)
 
-A computer vision project implementing a U-Net architecture from scratch in PyTorch for binary semantic segmentation of cats and dogs using the Oxford-IIIT Pet Dataset.
+A computer vision and MLOps project implementing a lightweight U-Net architecture from scratch in PyTorch for binary semantic segmentation of cats and dogs using the Oxford-IIIT Pet Dataset.
 
-The project covers dataset acquisition, exploratory data analysis, preprocessing, synchronized data augmentation, neural network architecture design, custom loss functions, evaluation metrics and a modular training pipeline.
+The project covers dataset acquisition, exploratory data analysis, preprocessing, synchronized data augmentation, neural network architecture design, custom loss functions, evaluation metrics, automated training and systematic experimentation using MLflow.
 
-The baseline model achieved a **validation Dice Score of 86.10% and an Intersection over Union (IoU) of 76.99%** after 20 epochs of training, using approximately 1.94 million trainable parameters.
+The best verified experimental configuration achieved a **validation Dice Score of 86.26% and an Intersection over Union (IoU) of 77.24%**, using approximately 1.94 million trainable parameters.
 
 ## Project Highlights
 
@@ -19,19 +20,21 @@ The baseline model achieved a **validation Dice Score of 86.10% and an Intersect
 |-----------|---------|
 | Architecture | U-Net implemented from scratch |
 | Framework | PyTorch |
+| Experiment Tracking | MLflow |
 | Dataset | Oxford-IIIT Pet Dataset |
 | Total Images | 7,349 |
 | Trainable Parameters | 1,942,577 |
-| Input Resolution | 128 × 128 |
-| Loss Function | BCE + Dice Loss |
-| Optimizer | Adam |
+| Baseline Input Resolution | 128 × 128 |
+| Best Loss Function | BCE + Dice Loss |
+| Best Optimizer Configuration | Adam |
 | Training Device | Apple Silicon MPS |
-| Training Epochs | 20 |
-| Best Validation Dice | **86.10%** |
-| Best Checkpoint Validation IoU | **76.99%** |
-| Best Checkpoint Pixel Accuracy | **93.04%** |
+| Maximum Training Epochs | 20 |
+| Verified Experimental Configurations | 5 |
+| Best Validation Dice | **86.26%** |
+| Best Validation IoU | **77.24%** |
+| Checkpoint Size | 7.46 MiB |
 
-> All reported performance metrics are calculated on the validation dataset. The independent test dataset remains reserved for final evaluation.
+> All reported experimental performance metrics are calculated on the validation dataset. The independent test dataset remains reserved for final evaluation.
 
 ## Table of Contents
 
@@ -49,10 +52,16 @@ The baseline model achieved a **validation Dice Score of 86.10% and an Intersect
 - [Single-Batch Overfitting Test](#single-batch-overfitting-test)
 - [Baseline Training Results](#baseline-training-results)
 - [Model Checkpointing](#model-checkpointing)
+- [Experimental Design](#experimental-design)
+- [MLflow Experiment Tracking](#mlflow-experiment-tracking)
+- [Experimental Results](#experimental-results)
+- [Learning Curve Analysis](#learning-curve-analysis)
+- [Key Experimental Findings](#key-experimental-findings)
 - [Project Structure](#project-structure)
 - [Installation and Usage](#installation-and-usage)
 - [Technology Stack](#technology-stack)
 - [Key Engineering Decisions](#key-engineering-decisions)
+- [Current Limitations](#current-limitations)
 - [References](#references)
 
 ## Project Overview
@@ -64,7 +73,7 @@ The objective of this project is to classify each pixel into one of two categori
 - **Foreground (1):** Pixels belonging to a pet.
 - **Background (0):** Pixels belonging to the surrounding environment.
 
-The project emphasizes understanding the complete deep learning development process, including modular implementation, reproducible experimentation, model optimization and evaluation.
+The project emphasizes modular implementation, reproducible experimentation, model optimization and systematic evaluation.
 
 ### Project Objectives
 
@@ -75,7 +84,9 @@ The project emphasizes understanding the complete deep learning development proc
 - Develop pixel-level evaluation metrics.
 - Implement automated model checkpointing.
 - Integrate learning rate scheduling and early stopping.
-- Establish a reproducible baseline for future experiments.
+- Conduct controlled experiments across different training configurations.
+- Track experimental parameters, metrics and artifacts using MLflow.
+- Investigate the relationship between segmentation performance and computational cost.
 
 ## Project Architecture
 
@@ -97,8 +108,8 @@ flowchart TD
     J --> L[Validation DataLoader]
 
     K --> M[U-Net Model]
-    M --> N[Combined BCE and Dice Loss]
-    N --> O[Backpropagation and Adam]
+    M --> N[Loss Computation]
+    N --> O[Backpropagation and Optimization]
 
     O --> P[Validation]
     L --> P
@@ -106,7 +117,11 @@ flowchart TD
     P --> Q[Evaluation Metrics]
     Q --> R[Learning Rate Scheduling]
     R --> S[Early Stopping]
-    S --> T[Best Model Checkpoint]
+    S --> T[Model Checkpointing]
+
+    T --> U[MLflow Experiment Tracking]
+    U --> V[Comparative Analysis]
+    V --> W[Model Selection]
 ```
 
 ## Dataset
@@ -142,7 +157,7 @@ The test dataset is excluded from training, hyperparameter selection and checkpo
 
 ## Exploratory Data Analysis
 
-Exploratory analysis was conducted to understand the dataset characteristics and identify preprocessing challenges.
+Exploratory analysis was conducted to understand dataset characteristics and identify preprocessing challenges.
 
 The analysis covered:
 
@@ -169,7 +184,7 @@ During dataset exploration, discrepancies were identified between the number of 
 
 Hidden metadata files were identified during file inspection.
 
-To ensure consistent image-mask pairing, dataset construction uses the official annotation files:
+Dataset construction uses the official annotation files:
 
 - `trainval.txt`
 - `test.txt`
@@ -186,7 +201,7 @@ df["mask_path"] = df["image_id"].apply(
 )
 ```
 
-This approach avoids dependency on directory ordering and hidden metadata files.
+This avoids dependency on directory ordering and hidden metadata files.
 
 ## Image Preprocessing
 
@@ -207,8 +222,6 @@ For the baseline implementation, uncertain boundary pixels are assigned to the b
 def convert_binary_mask(mask):
     return (mask == 1).astype(np.uint8)
 ```
-
-This converts the original segmentation task into binary pixel-wise classification.
 
 ### 2. Image Resolution Analysis
 
@@ -232,9 +245,7 @@ Different image resolutions were investigated to understand the trade-off betwee
 - Higher resolutions preserve finer spatial details at increased computational cost.
 - Increasing the resolution from 128 × 128 to 256 × 256 quadruples the number of input pixels.
 
-**Preprocessing decision:** A resolution of 128 × 128 was selected for the initial baseline to balance computational efficiency and spatial detail.
-
-Direct square resizing can introduce aspect ratio distortion, which remains a limitation of the current preprocessing approach.
+A resolution of 128 × 128 was selected for the initial baseline to balance computational efficiency and spatial detail.
 
 ### 3. Interpolation Strategy
 
@@ -371,8 +382,6 @@ Separate transformation pipelines are maintained for training and evaluation.
 | Pixel Scaling | ✅ | ✅ | ✅ |
 | Tensor Conversion | ✅ | ✅ | ✅ |
 
-Random augmentations are excluded from validation and testing to ensure consistent evaluation conditions.
-
 Augmentations are performed dynamically during sample retrieval, avoiding the storage overhead of pre-generated augmented datasets.
 
 ## PyTorch Dataset and DataLoader
@@ -408,8 +417,9 @@ This approach reduces memory consumption by avoiding the need to load the entire
 |-----------|----------|------------|
 | Batch Size | 16 | 16 |
 | Shuffle | True | False |
-| Number of Workers | 2 | 2 |
 | Total Batches | 184 | 46 |
+
+The initial command-line baseline uses two DataLoader workers. Notebook experiments use zero workers for compatibility with the local execution environment.
 
 ## U-Net Architecture
 
@@ -504,7 +514,6 @@ Each encoder block returns two tensors:
 def forward(self, x):
 
     x = self.conv_block(x)
-
     p = self.pool(x)
 
     return x, p
@@ -530,8 +539,6 @@ self.bottleneck = ConvBlock(128, 256)
 | Input Channels | 128 |
 | Output Channels | 256 |
 | Spatial Resolution | 8 × 8 |
-
-This stage extracts contextual features at the lowest spatial resolution.
 
 ### 4. Decoder Block
 
@@ -562,7 +569,7 @@ def forward(self, x, skip):
 
 Skip connections preserve high-resolution spatial information that may be lost during downsampling.
 
-They enable the decoder to combine contextual features with fine-grained spatial features, supporting accurate object localization and boundary reconstruction.
+They enable the decoder to combine contextual features with fine-grained spatial features, supporting object localization and boundary reconstruction.
 
 ### 6. Output Layer
 
@@ -591,6 +598,7 @@ The model returns raw logits. Sigmoid is applied within the appropriate loss fun
 | Output Channels | 1 |
 | Trainable Parameters | 1,942,577 |
 | Approximate FP32 Parameter Size | 7.77 MB |
+| Saved Checkpoint Size | 7.46 MiB |
 
 ### Forward Pass Verification
 
@@ -604,16 +612,9 @@ output = model(x)
 assert output.shape == (4, 1, 128, 128)
 ```
 
-Expected output:
-
-```text
-Input:  torch.Size([4, 3, 128, 128])
-Output: torch.Size([4, 1, 128, 128])
-```
-
 ## Loss Functions
 
-Two complementary loss functions are combined to optimize pixel-wise classification and foreground region overlap.
+Three different loss configurations were evaluated to investigate the influence of optimization objectives on segmentation quality.
 
 ### 1. Binary Cross-Entropy Loss
 
@@ -645,12 +646,6 @@ $$
 $$
 L_{Dice}=1-Dice_{soft}
 $$
-
-Where:
-
-- \(p_i\) represents the predicted foreground probability.
-- \(y_i\) represents the ground truth pixel label.
-- \(\epsilon\) is a smoothing constant of 0.000001.
 
 Dice Loss is calculated independently for each image and averaged across the batch.
 
@@ -705,15 +700,11 @@ predictions = (predictions >= 0.5).float()
 
 ### Dice Score
 
-Measures the overlap between predicted and ground truth foreground regions.
-
 $$
 Dice=\frac{2TP}{2TP+FP+FN}
 $$
 
 ### Intersection over Union
-
-Measures the intersection of predicted and ground truth regions relative to their union.
 
 $$
 IoU=\frac{TP}{TP+FP+FN}
@@ -721,23 +712,17 @@ $$
 
 ### Pixel Accuracy
 
-Measures the proportion of correctly classified pixels.
-
 $$
 Accuracy=\frac{TP+TN}{TP+TN+FP+FN}
 $$
 
 ### Precision
 
-Measures the proportion of predicted foreground pixels that are correctly classified.
-
 $$
 Precision=\frac{TP}{TP+FP}
 $$
 
 ### Recall
-
-Measures the proportion of actual foreground pixels successfully identified.
 
 $$
 Recall=\frac{TP}{TP+FN}
@@ -769,7 +754,7 @@ flowchart TD
     C --> D[Load Training Batch]
     D --> E[Clear Gradients]
     E --> F[Forward Propagation]
-    F --> G[Calculate Combined Loss]
+    F --> G[Calculate Loss]
     G --> H[Backpropagation]
     H --> I[Update Model Weights]
     I --> J[Accumulate Metrics]
@@ -795,7 +780,7 @@ flowchart TD
     R -->|Yes| S[Restore Best Model]
 ```
 
-### Training Configuration
+### Baseline Training Configuration
 
 Training hyperparameters are managed through a centralized YAML configuration file.
 
@@ -838,7 +823,7 @@ inference:
 
 ### Optimizer
 
-The baseline uses the Adam optimizer with an initial learning rate of 0.001.
+The initial baseline uses the Adam optimizer with a learning rate of 0.001.
 
 ```python
 optimizer = torch.optim.Adam(
@@ -853,16 +838,6 @@ Adam maintains first and second moment estimates of gradients to adapt parameter
 ### Learning Rate Scheduling
 
 A `ReduceLROnPlateau` scheduler monitors validation loss and reduces the learning rate when improvements plateau.
-
-```python
-scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
-    optimizer,
-    mode="min",
-    factor=0.5,
-    patience=2,
-    min_lr=1e-6
-)
-```
 
 | Parameter | Value |
 |-----------|-------|
@@ -883,8 +858,6 @@ Early stopping monitors validation Dice Score to avoid unnecessary training when
 | Patience | 5 epochs |
 | Minimum Improvement | 0.0001 |
 
-The baseline completed all 20 epochs without triggering early stopping.
-
 ### Training and Validation Behavior
 
 | Operation | Training | Validation |
@@ -897,8 +870,6 @@ The baseline completed all 20 epochs without triggering early stopping.
 | Metric calculation | ✅ | ✅ |
 | Random augmentation | ✅ | ❌ |
 
-Validation uses `model.eval()` and `torch.no_grad()` to ensure evaluation-specific layer behavior and disable gradient tracking.
-
 ### Reproducibility
 
 Random seeds are initialized across Python, NumPy and PyTorch.
@@ -909,15 +880,15 @@ np.random.seed(42)
 torch.manual_seed(42)
 ```
 
-These settings improve experimental reproducibility. Exact results may vary across hardware, software versions and computational backends.
+Each training experiment initializes a fresh model, optimizer and scheduler.
+
+Exact results may vary across hardware, software versions and computational backends.
 
 ## Single-Batch Overfitting Test
 
 Before full-scale training, a controlled overfitting experiment was conducted to validate the training pipeline.
 
 The model was repeatedly trained on a fixed batch of four images for 100 optimization steps.
-
-### Experimental Configuration
 
 | Parameter | Value |
 |-----------|-------|
@@ -928,7 +899,7 @@ The model was repeatedly trained on a fixed batch of four images for 100 optimiz
 | Device | Apple Silicon MPS |
 | Loss Function | BCE + Dice Loss |
 
-### Experimental Results
+### Results
 
 | Step | Loss | Dice Score | IoU |
 |-----:|-----:|-----------:|----:|
@@ -945,7 +916,7 @@ The model was repeatedly trained on a fixed batch of four images for 100 optimiz
 
 The experiment demonstrated successful gradient propagation, parameter optimization and the model's ability to memorize a small training batch.
 
-The resulting 97.90% Dice Score represents a debugging experiment on previously observed training samples. Generalization performance is assessed separately using validation data.
+The resulting 97.90% Dice Score represents a training pipeline sanity check. Generalization performance is evaluated separately using validation data.
 
 ## Baseline Training Results
 
@@ -968,7 +939,7 @@ Following the single-batch overfitting experiment, a freshly initialized U-Net w
 | Device | Apple Silicon MPS |
 | Best Epoch | 20 |
 
-### Epoch-wise Training History
+### Training History
 
 | Epoch | Train Loss | Val Loss | Train Dice | Val Dice | Train IoU | Val IoU |
 |------:|-----------:|---------:|-----------:|---------:|----------:|--------:|
@@ -993,16 +964,16 @@ Following the single-batch overfitting experiment, a freshly initialized U-Net w
 | 19 | 0.1746 | 0.1889 | 0.8650 | 0.8496 | 0.7746 | 0.7554 |
 | **20** | **0.1719** | **0.1763** | **0.8667** | **0.8610** | **0.7773** | **0.7699** |
 
-### Best Model Performance
+### Initial Baseline Performance
 
 | Evaluation Metric | Training | Validation |
 |-------------------|---------:|-----------:|
-| Combined Loss | 0.1719 | **0.1763** |
-| Dice Score | 86.67% | **86.10%** |
-| Intersection over Union | 77.73% | **76.99%** |
-| Pixel Accuracy | 93.00% | **93.04%** |
-| Precision | 85.86% | **86.22%** |
-| Recall | 89.43% | **88.11%** |
+| Combined Loss | 0.1719 | 0.1763 |
+| Dice Score | 86.67% | 86.10% |
+| Intersection over Union | 77.73% | 76.99% |
+| Pixel Accuracy | 93.00% | 93.04% |
+| Precision | 85.86% | 86.22% |
+| Recall | 89.43% | 88.11% |
 
 ### Performance Improvement
 
@@ -1022,32 +993,15 @@ Following the single-batch overfitting experiment, a freshly initialized U-Net w
 
 Validation loss reached 0.2027 at epoch 12 and subsequently failed to improve for three consecutive epochs.
 
-The learning rate scheduler reduced the learning rate by 50% for epoch 16.
+The scheduler reduced the learning rate by 50% for epoch 16.
 
 Following this adjustment:
 
-- Validation loss decreased from 0.2082 to 0.1835 between epochs 15 and 16.
+- Validation loss decreased from 0.2082 to 0.1835.
 - Validation Dice increased from 83.40% to 85.31%.
 - Validation IoU increased from 73.35% to 75.93%.
 
-The best validation performance was recorded at epoch 20.
-
-### Generalization Analysis
-
-The difference between training and validation Dice at epoch 20 was approximately 0.57 percentage points.
-
-| Metric | Train-Validation Absolute Gap |
-|--------|------------------------------:|
-| Loss | 0.0044 |
-| Dice Score | 0.57 pp |
-| IoU | 0.74 pp |
-| Accuracy | 0.04 pp |
-
-The small observed gaps suggest limited evidence of severe overfitting during the baseline experiment.
-
-Training metrics are accumulated across augmented batches while model parameters are changing. Validation metrics are calculated using the model at the end of each epoch. This distinction should be considered when interpreting the generalization gap.
-
-Independent test evaluation is required to establish final generalization performance.
+The best baseline validation performance was recorded at epoch 20.
 
 ## Model Checkpointing
 
@@ -1067,21 +1021,402 @@ The best-performing checkpoint is restored after training completes.
 
 | Artifact | Description |
 |----------|-------------|
-| `artifacts/models/unet_baseline_v1.pth` | Best-performing model checkpoint |
-| `artifacts/models/unet_baseline_v1.json` | Complete epoch-wise training history |
+| `unet_baseline_v1.pth` | Initial baseline model checkpoint |
+| `unet_baseline_v1.json` | Initial baseline training history |
+| `best_model.pth` | Best checkpoint for an experiment |
+| `best_model.json` | Experiment-specific training history |
+| `config.yaml` | Experiment-specific configuration |
+| `complete.json` | Experiment execution summary |
 
-The training history contains:
+The training history contains epoch-wise training and validation loss, Dice, IoU, accuracy, precision, recall and learning rate.
 
-- Training and validation loss.
-- Dice Score.
-- Intersection over Union.
-- Pixel accuracy.
-- Precision.
-- Recall.
-- Learning rate.
-- Epoch number.
+## Experimental Design
 
-The current checkpoint stores the best model weights and associated metadata. Exact training resumption would additionally require optimizer state, scheduler state and random generator states.
+Following baseline development, controlled experiments were designed to investigate how individual training decisions influence segmentation performance.
+
+The experiments are orchestrated through a Jupyter notebook using reusable Python modules and configuration-driven initialization.
+
+### Research Questions
+
+| Experiment | Research Question |
+|------------|-------------------|
+| E1 | What performance can the baseline U-Net achieve under notebook execution? |
+| E2 | Does AdamW with weight decay improve validation performance? |
+| E2b | How does coupled weight decay compare with decoupled weight decay? |
+| E3 | Does directly optimizing foreground overlap improve segmentation? |
+| E4 | Is pixel-wise binary cross-entropy sufficient? |
+| E5 | Does increasing image resolution improve segmentation boundaries? |
+| E6 | Does channel-wise standardization improve generalization? |
+
+### Experimental Configurations
+
+| Experiment | Optimizer | Loss | Resolution | Weight Decay | Standardization |
+|------------|-----------|------|------------|-------------:|:---------------:|
+| E1 | Adam | BCE + Dice | 128 × 128 | 0 | No |
+| E2 | AdamW | BCE + Dice | 128 × 128 | 0.0001 | No |
+| E2b | Adam | BCE + Dice | 128 × 128 | 0.0001 | No |
+| E3 | Adam | Dice | 128 × 128 | 0 | No |
+| E4 | Adam | BCE | 128 × 128 | 0 | No |
+| E5 | Adam | BCE + Dice | 256 × 256 | 0 | No |
+| E6 | Adam | BCE + Dice | 128 × 128 | 0 | Yes, intended |
+
+### Controlled Variables
+
+The following settings are held constant across the verified notebook experiments:
+
+- U-Net architecture.
+- Training and validation partitions.
+- Random seed of 42.
+- Initial learning rate of 0.001.
+- Batch size of 16.
+- Maximum training duration of 20 epochs.
+- Data augmentation strategy.
+- Learning rate scheduling policy.
+- Early stopping configuration.
+- Classification threshold of 0.5.
+- Model checkpoint selection criterion.
+
+Each experiment initializes a fresh model, optimizer and learning rate scheduler to prevent information transfer between runs.
+
+### Experiment Execution Workflow
+
+```mermaid
+flowchart TD
+    A[Base Configuration] --> B[Experiment Dictionary]
+    B --> C[Select Experiment]
+    C --> D{Previously Completed?}
+
+    D -->|Yes| E[Load Existing Results]
+    D -->|No| F[Create Independent Configuration]
+
+    F --> G[Initialize Data Pipeline]
+    G --> H[Initialize Fresh U-Net]
+    H --> I[Select Optimizer and Loss]
+    I --> J[Initialize MLflow Run]
+    J --> K[Train and Validate]
+    K --> L[Save Best Checkpoint]
+    L --> M[Log Metrics and Artifacts]
+
+    E --> N{More Experiments?}
+    M --> N
+
+    N -->|Yes| C
+    N -->|No| O[Comparative Analysis]
+```
+
+### Configuration-Driven Experimentation
+
+Experiment-specific configurations are generated using deep copies of the baseline configuration.
+
+```python
+config = deepcopy(base_config)
+
+config["training"]["optimizer"] = params["optimizer"]
+config["training"]["loss"] = params["loss"]
+config["training"]["weight_decay"] = params["weight_decay"]
+config["data"]["image_size"] = params["image_size"]
+```
+
+This ensures that modifying one configuration does not unintentionally modify another experiment.
+
+### Automated Experiment Execution
+
+Experiments are executed sequentially through the notebook.
+
+```python
+experiment_queue = [
+    "E2_AdamW",
+    "E2b_Adam_WeightDecay",
+    "E3_Dice",
+    "E4_BCE"
+]
+
+for experiment_name in experiment_queue:
+
+    history = run_experiment(
+        experiment_name,
+        seed=42
+    )
+```
+
+The experiment runner supports:
+
+- Dynamic optimizer selection.
+- Dynamic loss function selection.
+- Independent model initialization.
+- Automatic checkpoint creation.
+- Experiment-specific configuration storage.
+- Training duration measurement.
+- Model file size measurement.
+- Automated MLflow logging.
+- Skipping previously completed experiments.
+
+## MLflow Experiment Tracking
+
+MLflow is integrated into the experimentation pipeline to maintain a centralized record of model configurations, training metrics and generated artifacts.
+
+The tracking infrastructure uses a local SQLite backend.
+
+### MLflow Architecture
+
+```mermaid
+flowchart TD
+    A[Experiment Notebook] --> B[MLflow Tracking API]
+    B --> C[Experiment Runs]
+    C --> D[Parameters]
+    C --> E[Metrics]
+    C --> F[Artifacts]
+
+    D --> G[SQLite Metadata Store]
+    E --> G
+    F --> H[Local Artifact Storage]
+
+    G --> I[MLflow Dashboard]
+    H --> I
+
+    I --> J[Run Comparison]
+    I --> K[Learning Curve Analysis]
+    I --> L[Model Selection]
+```
+
+### Experiment Initialization
+
+```python
+import mlflow
+
+mlflow.set_tracking_uri(
+    "sqlite:///notebooks/mlflow.db"
+)
+
+mlflow.set_experiment(
+    "Pet-Image-Segmentation-UNet"
+)
+```
+
+The tracking URI is resolved relative to the repository root in this example.
+
+### Logged Hyperparameters
+
+| Parameter | Description |
+|-----------|-------------|
+| `architecture` | Neural network architecture |
+| `optimizer` | Optimization algorithm |
+| `loss` | Training objective |
+| `learning_rate` | Initial learning rate |
+| `weight_decay` | Regularization coefficient |
+| `batch_size` | Samples per batch |
+| `image_size` | Input image resolution |
+| `standardization` | Standardization configuration flag |
+| `max_epochs` | Maximum training epochs |
+| `seed` | Random initialization seed |
+| `device` | Training hardware |
+| `trainable_parameters` | Number of trainable weights and biases |
+
+### Logged Metrics
+
+| Training Metrics | Validation Metrics |
+|------------------|--------------------|
+| `train_loss` | `val_loss` |
+| `train_dice` | `val_dice` |
+| `train_iou` | `val_iou` |
+| `train_accuracy` | `val_accuracy` |
+| `train_precision` | `val_precision` |
+| `train_recall` | `val_recall` |
+
+Additional experiment-level metrics include:
+
+- Best validation Dice Score.
+- Validation IoU at the selected checkpoint.
+- Validation precision and recall at the selected checkpoint.
+- Best training epoch.
+- Total completed epochs.
+- Training duration.
+- Model checkpoint size.
+- Learning rate history.
+
+### Logged Artifacts
+
+Each completed experiment stores:
+
+```text
+Experiment Run/
+├── best_model.pth
+├── best_model.json
+└── config.yaml
+```
+
+This maintains the association between model weights, training history and experimental configuration.
+
+### Retrieving Experimental Results
+
+MLflow's Python API is used to retrieve successful training runs and rank them by validation Dice Score.
+
+```python
+experiment = mlflow.get_experiment_by_name(
+    "Pet-Image-Segmentation-UNet"
+)
+
+runs = mlflow.search_runs(
+    experiment_ids=[experiment.experiment_id],
+    filter_string="attributes.status = 'FINISHED'",
+    order_by=["metrics.best_val_dice DESC"]
+)
+```
+
+The retrieved results are converted into Pandas DataFrames for comparative analysis and visualization.
+
+## Experimental Results
+
+The following table summarizes the five verified experimental configurations recorded in MLflow.
+
+The notebook baseline was trained independently from the original command-line baseline.
+
+| Rank | Experiment | Best Epoch | Validation Dice | Validation IoU | Training Time | Model Size |
+|-----:|------------|-----------:|----------------:|---------------:|--------------:|-----------:|
+| 1 | **E1 — Adam + BCE-Dice** | **20** | **86.26%** | **77.24%** | 20.72 min | 7.46 MiB |
+| 2 | E2 — AdamW | 20 | 86.08% | 77.03% | 19.76 min | 7.46 MiB |
+| 3 | E4 — BCE | 20 | 85.71% | 76.52% | 19.37 min | 7.46 MiB |
+| 4 | E2b — Adam + Weight Decay | 19 | 85.40% | 76.01% | 19.20 min | 7.46 MiB |
+| 5 | E3 — Dice | 19 | 83.09% | 72.71% | 19.67 min | 7.46 MiB |
+
+### Experimental Performance Comparison
+
+![Experiment Comparison](artifacts/images/experiment_comparison.png)
+
+*Comparison of segmentation metrics across experimental configurations. The initial E6 run is excluded from the verified ranking pending correction.*
+
+### Experiment Validation
+
+| Experiment | Status |
+|------------|--------|
+| E1 — Baseline | Completed |
+| E2 — AdamW | Completed |
+| E2b — Adam with Weight Decay | Completed |
+| E3 — Dice Loss | Completed |
+| E4 — BCE Loss | Completed |
+| E5 — Higher Resolution | Pending |
+| E6 — Standardization | Requires corrected rerun |
+
+The initial E6 run produced identical model checkpoint and training history files to E1. Investigation identified that the standardization configuration flag was enabled without applying the corresponding normalization transformation.
+
+The run is excluded from comparative conclusions until the preprocessing implementation is corrected and the experiment is repeated.
+
+## Learning Curve Analysis
+
+### Validation Dice Comparison
+
+![Validation Dice Comparison](artifacts/images/experiment_dice_comparison.png)
+
+*Epoch-wise comparison of validation Dice scores across recorded experimental runs.*
+
+Learning curves are used to analyze:
+
+- Convergence speed.
+- Optimization stability.
+- Validation performance.
+- Performance fluctuations.
+- Effects of learning rate scheduling.
+- Differences between training objectives.
+
+### Training and Validation Curves
+
+![Experiment Learning Curves](artifacts/images/experiment_learning_curves.png)
+
+*Comparison of training and validation Dice and IoU across experiments.*
+
+Raw loss values from experiments using different objective functions are not directly comparable. Model selection therefore prioritizes common segmentation metrics.
+
+### Generalization Gap Analysis
+
+The generalization gap is calculated as the difference between training and validation performance.
+
+$$
+Gap_{Dice}=Dice_{train}-Dice_{validation}
+$$
+
+$$
+Gap_{IoU}=IoU_{train}-IoU_{validation}
+$$
+
+![Generalization Gap](artifacts/images/generalization_gap.png)
+
+*Epoch-wise differences between training and validation Dice scores.*
+
+The generalization gap is used as a diagnostic measure for identifying potential overfitting and differences in learning behavior.
+
+Training metrics are accumulated across augmented samples while model parameters are changing. Validation metrics are calculated using a fixed set of model parameters at the end of each epoch. This distinction is considered when interpreting the observed gaps.
+
+## Key Experimental Findings
+
+### 1. Loss Function Comparison
+
+The influence of different loss functions was investigated while maintaining the same architecture, optimizer and input resolution.
+
+| Loss Function | Validation Dice | Validation IoU |
+|---------------|----------------:|---------------:|
+| **BCE + Dice** | **86.26%** | **77.24%** |
+| BCE | 85.71% | 76.52% |
+| Dice | 83.09% | 72.71% |
+
+The combined loss achieved the highest validation performance among the tested loss configurations.
+
+Compared with BCE alone, the combined loss improved validation Dice by approximately 0.55 percentage points.
+
+Compared with Dice Loss alone, the combined loss improved validation Dice by approximately 3.17 percentage points.
+
+These results suggest that combining pixel-level classification and foreground overlap objectives was beneficial under the tested training conditions.
+
+### 2. Optimizer Comparison
+
+| Optimizer | Weight Decay | Validation Dice | Validation IoU |
+|-----------|-------------:|----------------:|---------------:|
+| **Adam** | 0 | **86.26%** | **77.24%** |
+| AdamW | 0.0001 | 86.08% | 77.03% |
+| Adam | 0.0001 | 85.40% | 76.01% |
+
+Adam without weight decay achieved the highest validation Dice Score.
+
+When comparing optimizers with the same weight decay coefficient, AdamW outperformed Adam by approximately 0.68 percentage points in validation Dice.
+
+This controlled comparison investigates the effect of coupled and decoupled weight decay.
+
+### 3. Computational Performance
+
+| Experiment | Training Time | Checkpoint Size |
+|------------|--------------:|----------------:|
+| E1 — Baseline | 20.72 min | 7.46 MiB |
+| E2 — AdamW | 19.76 min | 7.46 MiB |
+| E2b — Adam Weight Decay | 19.20 min | 7.46 MiB |
+| E3 — Dice | 19.67 min | 7.46 MiB |
+| E4 — BCE | 19.37 min | 7.46 MiB |
+
+The verified experimental configurations completed within approximately 19–21 minutes each.
+
+All configurations retained the same model checkpoint size because the underlying network architecture remained unchanged.
+
+Training duration can also be influenced by hardware utilization, background processes and thermal conditions.
+
+### 4. Current Best Configuration
+
+| Hyperparameter | Selected Value |
+|----------------|----------------|
+| Architecture | U-Net |
+| Optimizer | Adam |
+| Learning Rate | 0.001 |
+| Weight Decay | 0 |
+| Loss Function | BCE + Dice |
+| Alpha | 0.5 |
+| Input Resolution | 128 × 128 |
+| Batch Size | 16 |
+| Standardization | Disabled |
+| Classification Threshold | 0.5 |
+| Best Epoch | 20 |
+| Validation Dice | **86.26%** |
+| Validation IoU | **77.24%** |
+
+The baseline configuration remains the strongest verified candidate based on validation Dice.
+
+The observed differences are based on single-seed experiments. Repeated experiments are required to establish whether small performance differences are consistent across random initializations.
 
 ## Project Structure
 
@@ -1094,11 +1429,23 @@ pet-imagesegmentation-unet/
 │   │   ├── interpolation_comparison.png
 │   │   ├── photometric_distortion_transformation.png
 │   │   ├── random_rotation_transformation.png
-│   │   └── resized_images_masks_overlay.png
+│   │   ├── resized_images_masks_overlay.png
+│   │   ├── experiment_comparison.png
+│   │   ├── experiment_dice_comparison.png
+│   │   ├── experiment_learning_curves.png
+│   │   └── generalization_gap.png
 │   │
-│   └── models/
-│       ├── unet_baseline_v1.pth
-│       └── unet_baseline_v1.json
+│   ├── models/
+│   │   ├── unet_baseline_v1.pth
+│   │   └── unet_baseline_v1.json
+│   │
+│   └── experiments/
+│       └── v1/
+│           ├── E1_Baseline_seed_42/
+│           ├── E2_AdamW_seed_42/
+│           ├── E2b_Adam_WeightDecay_seed_42/
+│           ├── E3_Dice_seed_42/
+│           └── E4_BCE_seed_42/
 │
 ├── config/
 │   ├── config.yaml
@@ -1112,7 +1459,11 @@ pet-imagesegmentation-unet/
 │
 ├── notebooks/
 │   ├── 01_data_exploration.ipynb
-│   └── 02_preprocessing.ipynb
+│   ├── 02_preprocessing.ipynb
+│   ├── 03_Experiments.ipynb
+│   ├── 04_ModelEvolution.ipynb
+│   ├── mlflow.db
+│   └── mlruns/
 │
 ├── src/
 │   └── pet_imagesegmentation_unet/
@@ -1149,7 +1500,7 @@ pet-imagesegmentation-unet/
 └── README.md
 ```
 
-The structure above focuses on the data preparation and model training components. Downloaded datasets and generated training artifacts are local outputs.
+Downloaded datasets, generated checkpoints and MLflow tracking databases are local artifacts.
 
 ### Module Responsibilities
 
@@ -1164,6 +1515,7 @@ The structure above focuses on the data preparation and model training component
 | `training/metrics.py` | Segmentation evaluation metrics |
 | `training/train.py` | Training, validation, scheduling and checkpointing |
 | `config/config.yaml` | Centralized hyperparameter configuration |
+| `03_Experiments.ipynb` | Experiment orchestration and MLflow integration |
 
 ## Installation and Usage
 
@@ -1177,16 +1529,16 @@ cd pet-imagesegmentation-unet
 
 ### 2. Install Dependencies
 
-The project uses [uv](https://docs.astral.sh/uv/) for dependency management and specifies Python 3.13 or higher.
+The project uses uv for dependency management and specifies Python 3.13 or higher.
 
 ```bash
 uv sync
 ```
 
-Ensure the training dependencies are available.
+Ensure additional training and visualization dependencies are available.
 
 ```bash
-uv pip install pyyaml tqdm
+uv pip install pyyaml tqdm seaborn
 ```
 
 ### 3. Activate the Virtual Environment
@@ -1223,7 +1575,7 @@ data/raw/oxford-iiit-pet/
 python -m src.pet_imagesegmentation_unet.models.unet
 ```
 
-### 6. Train the Model
+### 6. Train the Baseline Model
 
 Review the hyperparameters and checkpoint destination in `config/config.yaml`.
 
@@ -1241,6 +1593,73 @@ The trainer saves the best model checkpoint and epoch-wise training history insi
 
 Change the checkpoint filename before running a new experiment to preserve previous results.
 
+### 7. Run Experiments
+
+Launch Jupyter:
+
+```bash
+jupyter lab
+```
+
+Open the experimentation notebook:
+
+[03_Experiments.ipynb](notebooks/03_Experiments.ipynb)
+
+Execute the configuration, initialization and experiment runner cells in order.
+
+Individual experiments can be executed using:
+
+```python
+history = run_experiment(
+    "E2_AdamW",
+    seed=42
+)
+```
+
+Multiple experiments can be executed sequentially using:
+
+```python
+experiment_queue = [
+    "E2_AdamW",
+    "E2b_Adam_WeightDecay",
+    "E3_Dice",
+    "E4_BCE"
+]
+
+for experiment_name in experiment_queue:
+
+    run_experiment(
+        experiment_name,
+        seed=42
+    )
+```
+
+### 8. Launch MLflow Dashboard
+
+From the repository root, execute:
+
+```bash
+mlflow server \
+    --backend-store-uri sqlite:///notebooks/mlflow.db \
+    --host 127.0.0.1 \
+    --port 5002
+```
+
+Open the local dashboard:
+
+[http://127.0.0.1:5002](http://127.0.0.1:5002)
+
+Ensure the notebook and MLflow server reference the same SQLite database.
+
+The dashboard supports:
+
+- Experiment comparison.
+- Hyperparameter filtering.
+- Learning curve visualization.
+- Historical run inspection.
+- Model checkpoint inspection.
+- Performance-based model selection.
+
 ## Technology Stack
 
 | Technology | Purpose |
@@ -1248,14 +1667,18 @@ Change the checkpoint filename before running a new experiment to preserve previ
 | Python | Core programming language |
 | PyTorch | Neural network implementation and training |
 | Torchvision v2 | Dataset acquisition and synchronized transformations |
+| MLflow | Experiment tracking and artifact management |
+| SQLite | MLflow metadata storage |
 | NumPy | Numerical operations |
-| Pandas | Dataset management and analysis |
+| Pandas | Dataset management and experimental analysis |
 | Pillow | Image loading |
 | OpenCV | Image resizing and interpolation experiments |
 | Matplotlib | Data visualization |
+| Seaborn | Comparative performance visualization |
 | Scikit-learn | Dataset splitting |
 | PyYAML | Configuration management |
 | tqdm | Training progress monitoring |
+| Jupyter | Interactive experimentation |
 | Apple Silicon MPS | Hardware-accelerated model training |
 | uv | Dependency management |
 | Git | Version control |
@@ -1277,16 +1700,23 @@ Change the checkpoint filename before running a new experiment to preserve previ
 | Learning rate optimization | ReduceLROnPlateau |
 | Overfitting management | Early stopping |
 | Model selection | Best validation Dice checkpoint |
-| Experiment reproducibility | Fixed random seed and YAML configuration |
+| Experiment reproducibility | Fixed random seed and independent initialization |
+| Configuration isolation | Deep copies of baseline configuration |
+| Experiment automation | Configuration-driven notebook execution |
+| Experiment tracking | MLflow |
+| Artifact management | Experiment-specific directories |
+| Comparative analysis | Common validation metrics |
 | Code maintainability | Modular object-oriented implementation |
 
 ## Current Limitations
 
-- The baseline uses a fixed input resolution of 128 × 128.
+- The verified experimental configurations use a fixed resolution of 128 × 128.
 - Square resizing can distort the original aspect ratio.
 - Uncertain boundary pixels are assigned to the background class.
 - The current training-validation split does not explicitly stratify by breed.
-- Results represent a single baseline training run.
+- Experimental comparisons are based on a single random seed.
+- The standardization experiment requires a corrected rerun.
+- Higher-resolution training remains pending.
 - Independent test performance has not yet been measured.
 - Checkpoints support weight restoration, while exact training resumption is pending.
 
@@ -1333,13 +1763,34 @@ Change the checkpoint filename before running a new experiment to preserve previ
 - [x] Full 20-epoch baseline training
 - [x] Validation performance analysis
 
+### Phase 4 — Experimentation and MLOps
+
+- [x] MLflow integration
+- [x] SQLite tracking backend
+- [x] Configuration-driven experimentation
+- [x] Automated experiment execution
+- [x] Independent model initialization
+- [x] Dynamic optimizer selection
+- [x] Dynamic loss selection
+- [x] Hyperparameter tracking
+- [x] Epoch-wise metric tracking
+- [x] Model artifact management
+- [x] Optimizer comparison
+- [x] Loss function ablation study
+- [x] Weight decay comparison
+- [x] Computational performance analysis
+- [x] Learning curve visualization
+- [x] Generalization gap analysis
+
 ## References
 
 1. Ronneberger, O., Fischer, P., & Brox, T. (2015). [U-Net: Convolutional Networks for Biomedical Image Segmentation](https://arxiv.org/abs/1505.04597).
-2. [Oxford-IIIT Pet Dataset](https://www.robots.ox.ac.uk/~vgg/data/pets/).
-3. [PyTorch Documentation](https://pytorch.org/docs/stable/index.html).
-4. [Torchvision Transforms v2](https://docs.pytorch.org/vision/stable/transforms.html).
-5. Kingma, D. P., & Ba, J. (2014). [Adam: A Method for Stochastic Optimization](https://arxiv.org/abs/1412.6980).
+2. Kingma, D. P., & Ba, J. (2014). [Adam: A Method for Stochastic Optimization](https://arxiv.org/abs/1412.6980).
+3. Loshchilov, I., & Hutter, F. (2017). [Decoupled Weight Decay Regularization](https://arxiv.org/abs/1711.05101).
+4. [Oxford-IIIT Pet Dataset](https://www.robots.ox.ac.uk/~vgg/data/pets/).
+5. [PyTorch Documentation](https://pytorch.org/docs/stable/index.html).
+6. [Torchvision Transforms v2](https://docs.pytorch.org/vision/stable/transforms.html).
+7. [MLflow Documentation](https://mlflow.org/docs/latest/).
 
 ## Author
 

@@ -1,0 +1,8 @@
+{
+    "experiment": "E1_Baseline",
+    "seed": 42,
+    "run_id": "27b1dde7096e400a97912f73dc817281",
+    "training_time_seconds": 1243.2699176250026,
+    "model_size_mib": 7.461005210876465,
+    "epochs_completed": 20
+}

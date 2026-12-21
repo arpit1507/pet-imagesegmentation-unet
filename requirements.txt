@@ -7,3 +7,5 @@ pandas
 scikit-learn
 opencv-python
 mlflow
+tqdm
+seaborn

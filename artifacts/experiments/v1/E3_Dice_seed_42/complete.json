@@ -1,0 +1,8 @@
+{
+    "experiment": "E3_Dice",
+    "seed": 42,
+    "run_id": "b878de40e9bc4d5cbe1355cf9dc4b97d",
+    "training_time_seconds": 1180.075719000015,
+    "model_size_mib": 7.461005210876465,
+    "epochs_completed": 20
+}
