@@ -1,0 +1,9 @@
+{
+    "experiment": "E1_Baseline_seed_42",
+    "optimization_metric": "dice",
+    "optimal_threshold": 0.45,
+    "validation_dice": 0.8628653883934021,
+    "validation_iou": 0.7727453708648682,
+    "validation_precision": 0.8537977337837219,
+    "validation_recall": 0.8911464810371399
+}
