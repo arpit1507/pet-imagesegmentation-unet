@@ -16,7 +16,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy production dependency file
-COPY requirements-api.txt .
+COPY requirements_api.txt .
 
 # Install Python dependencies
 RUN python -m pip install \
