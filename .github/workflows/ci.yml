@@ -1,4 +1,4 @@
-name: PetCut Continuous Integration
+name: PetCut CI and Container Publishing
 
 on:
 
@@ -15,6 +15,11 @@ on:
 
 permissions:
   contents: read
+
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: arpit1507/petcut-api
 
 
 concurrency:
@@ -68,18 +73,22 @@ jobs:
 
 
   # --------------------------------------
-  # Job 2 - Docker Build and Validation
+  # Job 2 - Docker Build and Publishing
   # --------------------------------------
 
   docker:
 
-    name: Docker Build and Validation
+    name: Docker Build, Validation and Publishing
 
     runs-on: ubuntu-latest
 
     needs: test
 
     timeout-minutes: 20
+
+    permissions:
+      contents: read
+      packages: write
 
     steps:
 
@@ -94,6 +103,9 @@ jobs:
         run: |
           docker build \
             --platform linux/amd64 \
+            --label "org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}" \
+            --label "org.opencontainers.image.revision=${{ github.sha }}" \
+            --label "org.opencontainers.image.description=PetCut U-Net segmentation API" \
             -t petcut-api:${{ github.sha }} \
             .
 
@@ -171,6 +183,88 @@ jobs:
         run: |
           docker stats --no-stream petcut-container
 
+
+      # --------------------------------------
+      # Authenticate with GHCR
+      # --------------------------------------
+
+      - name: Authenticate with GitHub Container Registry
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login "$REGISTRY" \
+            --username "${{ github.actor }}" \
+            --password-stdin
+
+
+      # --------------------------------------
+      # Tag Docker Image
+      # --------------------------------------
+
+      - name: Tag Docker image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+
+          docker tag \
+            petcut-api:${{ github.sha }} \
+            "$REGISTRY/$IMAGE_NAME:latest"
+
+          docker tag \
+            petcut-api:${{ github.sha }} \
+            "$REGISTRY/$IMAGE_NAME:${{ github.sha }}"
+
+          docker image ls
+
+
+      # --------------------------------------
+      # Publish Docker Image
+      # --------------------------------------
+
+      - name: Push Docker image to GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+
+          docker push "$REGISTRY/$IMAGE_NAME:${{ github.sha }}"
+
+          docker push "$REGISTRY/$IMAGE_NAME:latest"
+
+          echo "Docker image published successfully"
+
+
+      # --------------------------------------
+      # Generate Workflow Summary
+      # --------------------------------------
+
+      - name: Generate publishing summary
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+
+          echo "## PetCut Docker Image Published" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "| Property | Value |" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "| Registry | $REGISTRY |" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "| Image | $IMAGE_NAME |" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "| Commit | ${{ github.sha }} |" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "| Platform | linux/amd64 |" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "| API Tests | Passed |" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "| Container Validation | Passed |" >> "$GITHUB_STEP_SUMMARY"
+
+
+      # --------------------------------------
+      # Failure Handling and Cleanup
+      # --------------------------------------
+
       - name: Display container logs on failure
         if: failure()
         run: |
@@ -180,3 +274,8 @@ jobs:
         if: always()
         run: |
           docker rm -f petcut-container || true
+
+      - name: Logout from GHCR
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          docker logout "$REGISTRY"
