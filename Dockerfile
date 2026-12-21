@@ -21,7 +21,7 @@ COPY requirements_api.txt .
 # Install Python dependencies
 RUN python -m pip install \
     --no-cache-dir \
-    -r requirements-api.txt
+    -r requirements_api.txt
 
 # Create non-root application user
 RUN useradd --create-home --uid 10001 appuser
