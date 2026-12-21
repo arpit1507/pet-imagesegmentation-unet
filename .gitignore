@@ -1,25 +1,35 @@
-# Python-generated files
-__pycache__/
-*.py[oc]
-build/
-dist/
-wheels/
-*.egg-info
-
-# Virtual environments
-.venv
-/data/
-
-# MLflow
-mlruns/
-mlartifacts/
-mlflow.db
-mlflow.db-*
+# Dataset
+data/raw/
+data/processed/
 
 # Model checkpoints
 *.pth
 *.pt
-*.onnx
+*.ckpt
+
+# Experiment tracking
+mlruns/
+mlartifacts/
+mlflow.db
+
+# Training experiments
+artifacts/experiments/
+
+# Large evaluation outputs
+artifacts/evaluation/*.npz
+artifacts/evaluation/test_per_image_metrics.csv
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Jupyter
+.ipynb_checkpoints/
 
 # Environment variables
 .env
+
+# macOS
+.DS_Store
+._*
