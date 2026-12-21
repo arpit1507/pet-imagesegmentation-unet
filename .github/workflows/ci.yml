@@ -19,7 +19,7 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: arpit1507/petcut-api
+  IMAGE_NAME: ${{ github.repository }}
 
 
 concurrency:
