@@ -1,6 +1,6 @@
 export const CONFIG = {
 
-    API_BASE_URL: "http://127.0.0.1:8000",
+    API_BASE_URL: "https://container-app-0d28.ambitiousocean-130e4e04.polandcentral.azurecontainerapps.io",
 
     MAX_FILE_SIZE: 10 * 1024 * 1024,
 
