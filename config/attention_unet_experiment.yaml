@@ -1,0 +1,38 @@
+# Standalone experiment; the baseline configuration and deployment remain untouched.
+data:
+  image_size: 256
+  batch_size: 8
+  num_workers: 0
+
+model:
+  name: attention_unet
+  in_channels: 3
+  out_channels: 1
+  base_channels: 16
+  dropout: 0.1
+
+training:
+  epochs: 35
+  learning_rate: 0.0003
+  optimizer: AdamW
+  loss: bce_dice
+  alpha: 0.5
+  weight_decay: 0.0001
+  seed: 42
+
+scheduler:
+  name: ReduceLROnPlateau
+  mode: min
+  factor: 0.5
+  patience: 3
+  min_lr: 0.000001
+
+early_stopping:
+  patience: 7
+  min_delta: 0.0001
+
+checkpoint:
+  save_path: artifacts/models/attention_unet_256_experiment.pth
+
+inference:
+  threshold: 0.5
